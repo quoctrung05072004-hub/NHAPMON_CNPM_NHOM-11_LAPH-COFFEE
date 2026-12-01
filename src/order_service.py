@@ -1,0 +1,69 @@
+"""Nghiệp vụ tạo đơn LAPH CAFE; không phụ thuộc Flask hay SQL Server."""
+from decimal import Decimal, InvalidOperation
+
+class OrderValidationError(ValueError):
+    """Dữ liệu tạo đơn không hợp lệ."""
+
+def _money(raw):
+    if isinstance(raw, bool):
+        raise OrderValidationError("Đơn giá không hợp lệ")
+    try:
+        value = Decimal(str(raw))
+    except (InvalidOperation, TypeError, ValueError):
+        raise OrderValidationError("Đơn giá không hợp lệ") from None
+    if not value.is_finite() or value < 0 or value != value.to_integral_value():
+        raise OrderValidationError("Đơn giá phải là số nguyên VND không âm")
+    return int(value)
+
+def prepare_order(payload, products):
+    """Tính đơn giá theo danh mục đáng tin cậy, không tin giá gửi từ trình duyệt."""
+    if not isinstance(payload, dict):
+        raise OrderValidationError("Dữ liệu đơn phải là đối tượng JSON")
+    card = payload.get("card_number")
+    if not isinstance(card, str) or not card.strip() or len(card.strip()) > 30:
+        raise OrderValidationError("Số thẻ không hợp lệ")
+    items = payload.get("items")
+    if not isinstance(items, list) or not items:
+        raise OrderValidationError("Đơn hàng phải có ít nhất một món")
+    if len(items) > 100:
+        raise OrderValidationError("Đơn hàng có quá nhiều dòng món")
+    if not isinstance(products, dict):
+        raise OrderValidationError("Danh mục sản phẩm không hợp lệ")
+    output, total = [], 0
+    for position, row in enumerate(items, start=1):
+        if not isinstance(row, dict):
+            raise OrderValidationError(f"Dòng món {position} không hợp lệ")
+        item_id = row.get("product_id")
+        if isinstance(item_id, bool) or not isinstance(item_id, (int, str)):
+            raise OrderValidationError(f"Mã món tại dòng {position} không hợp lệ")
+        product = products.get(item_id)
+        if not isinstance(product, dict):
+            raise OrderValidationError(f"Không tìm thấy món ở dòng {position}")
+        if not product.get("available", False):
+            raise OrderValidationError(f"Món tại dòng {position} đã hết hàng")
+        quantity = row.get("quantity")
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0 or quantity > 1000:
+            raise OrderValidationError(f"Số lượng dòng {position} phải là số nguyên dương")
+        note = row.get("note", "")
+        if not isinstance(note, str) or len(note) > 500:
+            raise OrderValidationError(f"Ghi chú dòng {position} không hợp lệ")
+        price = _money(product.get("price"))
+        subtotal = price * quantity
+        total += subtotal
+        output.append({"product_id": item_id, "name": str(product.get("name", "")),
+                       "quantity": quantity, "unit_price": price, "note": note.strip(),
+                       "subtotal": subtotal, "status": "CHO_PHA"})
+    return {"card_number": card.strip().upper(), "items": output, "total_amount": total,
+            "status": "CHO_PHA"}
+
+class OrderService:
+    def __init__(self, product_repository, order_repository):
+        self.product_repository = product_repository
+        self.order_repository = order_repository
+
+    def create_order(self, payload):
+        identifiers = ([x.get("product_id") for x in payload.get("items", []) if isinstance(x, dict)]
+                       if isinstance(payload, dict) and isinstance(payload.get("items"), list) else [])
+        products = self.product_repository.find_by_ids(identifiers)
+        prepared = prepare_order(payload, products)
+        return self.order_repository.save(prepared)
