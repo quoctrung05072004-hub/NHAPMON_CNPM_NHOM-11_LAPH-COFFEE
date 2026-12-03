@@ -1,0 +1,11 @@
+product_id,name,price,available
+1,Cà phê sữa,28000,True
+2,Trà đào,35000,True
+3,Bánh ngọt,25000,False
+4,Cà phê đen,22000,True
+5,Bạc xỉu,30000,True
+6,Trà vải,35000,True
+7,Matcha đá xay,45000,True
+8,Sữa tươi trân châu đường đen,38000,True
+9,Trà sen vàng,40000,False
+10,Bánh croissant,32000,True
