@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAPH CAFE – Danh sách đơn pha chế (LAPH11-27)</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #ffffff;
+      --ink: #1f2421;
+      --muted: #5c665f;
+      --accent: #3b5249;
+      --accent-soft: #e6ece9;
+      --warn-bg: #fff6df;
+      --warn-border: #e5c16c;
+      --ok-bg: #e3f3ea;
+      --ok-border: #78b896;
+      --border: #ded8cc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1 {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .meta-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #5c4308;
+    }
+
+    .status-banner.live {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #194d33;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    button {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .order-title {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .card-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .order-time {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      background: #faf9f6;
+      border: 1px solid #ece7dc;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .item-note {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #3a423d;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Quầy Pha Chế – Danh Sách Đơn Chờ</h1>
+        <div class="meta-sub">Dự án LAPH CAFE · Sprint 1 · Task LAPH11-27 (Phụ trách: Mai Văn Cường)</div>
+        <div id="data-source-banner" class="status-banner">
+          Đang dùng dữ liệu mẫu (chưa kết nối API GET /api/orders)
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="sort-order">Sắp xếp theo thời gian tạo:</label>
+        <select id="sort-order">
+          <option value="desc" selected>Mới nhất trước</option>
+          <option value="asc">Cũ nhất trước</option>
+        </select>
+        <button id="refresh-btn" type="button">Tải lại đơn</button>
+      </div>
+    </header>
+
+    <main id="don-cho" class="orders-grid" aria-live="polite"></main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
