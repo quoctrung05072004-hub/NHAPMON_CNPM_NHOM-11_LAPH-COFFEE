@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAPH CAFE — Giao diện Thu ngân (LAPH11-26)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>LAPH CAFE — Thu ngân</h1>
+        <p class="subtitle">Task LAPH11-26 • Sprint 1</p>
+      </div>
+      <div class="menu-source-badge" id="menu-source-badge">Nguồn menu: Dữ liệu mẫu</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Cột trái: Tìm kiếm & Danh sách món -->
+    <section class="panel menu-panel" aria-label="Thực đơn">
+      <div class="panel-header">
+        <h2>Thực đơn</h2>
+        <button id="btn-reload-menu" type="button" class="btn-secondary">
+          Tải lại menu
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label for="search-input">Tìm món</label>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Nhập tên món (ví dụ: Cà phê, Trà đào)..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="menu-list" class="menu-list"></div>
+    </section>
+
+    <!-- Cột phải: Đơn hiện tại, ghi chú từng dòng & Tạo đơn -->
+    <section class="panel cart-panel" aria-label="Đơn hiện tại">
+      <h2>Đơn hiện tại</h2>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label for="card-number">Số thẻ (card_number) *</label>
+          <input
+            id="card-number"
+            type="text"
+            placeholder="Ví dụ: B05"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="payment-method">Phương thức thanh toán (Sprint 0)</label>
+          <select id="payment-method">
+            <option value="CASH">Tiền mặt</option>
+            <option value="TRANSFER">Chuyển khoản</option>
+            <option value="CARD">Thẻ</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cart-list" class="cart-list">
+        <p class="empty-text">Chưa có món nào trong đơn.</p>
+      </div>
+
+      <div class="summary-box">
+        <span>Tổng tiền</span>
+        <strong id="total-amount">0đ</strong>
+      </div>
+
+      <div id="error-box" class="error-box" role="alert" hidden></div>
+      <div id="success-box" class="success-box" role="status" hidden></div>
+
+      <div class="actions-row">
+        <button id="btn-clear-cart" type="button" class="btn-secondary">
+          Xóa đơn
+        </button>
+        <button id="btn-create-order" type="button" class="btn-primary">
+          Tạo đơn
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
