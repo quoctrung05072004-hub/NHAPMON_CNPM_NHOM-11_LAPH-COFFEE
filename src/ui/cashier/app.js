@@ -56,12 +56,13 @@ function isProductAvailable(product) {
   return true;
 }
 
-// Chuẩn hóa dữ liệu món để tương thích cả dữ liệu mẫu và phản hồi GET /api/products
+// Chuẩn hóa dữ liệu món để thống nhất giá và trạng thái từ mọi nguồn
 function normalizeProducts(rawList) {
   if (!Array.isArray(rawList)) return [...SAMPLE_PRODUCTS];
   return rawList.map((item, idx) => {
     const id = item.id ?? item.product_id ?? idx + 1;
-    const price = Number(item.price ?? item.unit_price ?? 0);
+    const rawPrice = Number(item.price ?? item.unit_price ?? 0);
+    const price = Number.isNaN(rawPrice) || rawPrice < 0 ? 0 : rawPrice;
     const stock =
       item.stock !== undefined && item.stock !== null ? Number(item.stock) : null;
     const available =
@@ -74,7 +75,7 @@ function normalizeProducts(rawList) {
     return {
       id,
       name: String(item.name ?? item.product_name ?? `Món #${id}`),
-      price: Number.isNaN(price) ? 0 : price,
+      price,
       stock,
       available
     };
@@ -174,6 +175,7 @@ function addToCart(productId) {
       return;
     }
     existing.quantity = nextQty;
+    existing.price = product.price;
   } else {
     cart.push({
       product_id: product.id,
@@ -210,7 +212,23 @@ function updateQuantity(productId, rawValue) {
     return;
   }
 
+  const latestProduct = products.find((p) => p.id === productId);
+  if (latestProduct) {
+    item.price = latestProduct.price;
+  }
+
   item.quantity = parsed;
+
+  // Cập nhật ngay thành tiền của dòng này
+  const lineTotal = (Number(item.price) || 0) * item.quantity;
+  const lineTotalEl = document.querySelector(
+    `[data-line-total-id="${productId}"]`
+  );
+  if (lineTotalEl) {
+    lineTotalEl.textContent = formatVND(lineTotal);
+  }
+
+  // Cập nhật ngay tổng tiền toàn đơn
   updateTotal();
 }
 
@@ -229,7 +247,10 @@ function removeFromCart(productId) {
 function calculateTotal() {
   return cart.reduce((sum, item) => {
     const qty = Number(item.quantity) || 0;
-    const price = Number(item.price) || 0;
+    const latestProduct = products.find((p) => p.id === item.product_id);
+    const price = latestProduct
+      ? Number(latestProduct.price) || 0
+      : Number(item.price) || 0;
     return sum + qty * price;
   }, 0);
 }
@@ -248,17 +269,23 @@ function renderCart() {
   }
 
   cart.forEach((item) => {
+    const latestProduct = products.find((p) => p.id === item.product_id);
+    const unitPrice = latestProduct
+      ? Number(latestProduct.price) || 0
+      : Number(item.price) || 0;
+    item.price = unitPrice;
+
     const row = document.createElement("div");
     row.className = "cart-item";
 
-    const lineTotal = (Number(item.price) || 0) * (Number(item.quantity) || 0);
+    const lineTotal = unitPrice * (Number(item.quantity) || 0);
 
     const topDiv = document.createElement("div");
     topDiv.className = "cart-item-header";
     topDiv.innerHTML = `
       <div>
         <div class="cart-item-title">${escapeHtml(item.name)}</div>
-        <div class="cart-item-sub">Đơn giá: ${formatVND(item.price)} • ID: ${item.product_id}</div>
+        <div class="cart-item-sub">Đơn giá: ${formatVND(unitPrice)} • ID: ${item.product_id}</div>
       </div>
     `;
 
@@ -284,6 +311,11 @@ function renderCart() {
     qtyInput.className = "cart-qty-input";
     qtyInput.value = String(item.quantity);
     qtyInput.setAttribute("aria-label", `Số lượng cho ${item.name}`);
+
+    qtyInput.addEventListener("input", (e) => {
+      if (e.target.value === "") return;
+      updateQuantity(item.product_id, e.target.value);
+    });
     qtyInput.addEventListener("change", (e) =>
       updateQuantity(item.product_id, e.target.value)
     );
@@ -293,6 +325,7 @@ function renderCart() {
 
     const lineTotalEl = document.createElement("span");
     lineTotalEl.className = "cart-line-total";
+    lineTotalEl.setAttribute("data-line-total-id", String(item.product_id));
     lineTotalEl.textContent = formatVND(lineTotal);
 
     controlsDiv.appendChild(qtyWrap);
@@ -357,7 +390,6 @@ async function taoDon(soThe, gioHang) {
     }))
   };
 
-  // Log payload ra Console để dễ kiểm tra khi test offline hoặc test với API
   console.log("Payload gửi POST /api/orders:", JSON.stringify(payload, null, 2));
 
   const response = await fetch("/api/orders", {
@@ -407,7 +439,6 @@ async function handleCreateOrder() {
     elCardNumber.value = "";
     renderCart();
   } catch (err) {
-    // Hiển thị rõ lỗi khi API trả HTTP 400 hoặc chưa nối được backend
     showError(err.message || "Không tạo được đơn.");
   } finally {
     elBtnCreateOrder.disabled = false;
