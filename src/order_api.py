@@ -1,9 +1,10 @@
-"""Flask blueprint: Trung phụ trách POST /api/orders; Hưng đăng ký trong Flask app."""
+"""Flask order API: POST creates order, GET provides barista queue."""
 from flask import Blueprint, jsonify, request
 from src.order_service import OrderValidationError
 
 def make_order_blueprint(order_service):
     bp = Blueprint("orders", __name__, url_prefix="/api")
+
     @bp.post("/orders")
     def create_order():
         if not request.is_json:
@@ -13,4 +14,12 @@ def make_order_blueprint(order_service):
         except OrderValidationError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify(saved), 201
+
+    @bp.get("/orders")
+    def list_orders():
+        repo = order_service.order_repository
+        if not hasattr(repo, "list_orders"):
+            return jsonify({"error": "Chưa cấu hình kho dữ liệu đơn hàng"}), 503
+        return jsonify({"orders": repo.list_orders(limit=100)}), 200
+
     return bp
