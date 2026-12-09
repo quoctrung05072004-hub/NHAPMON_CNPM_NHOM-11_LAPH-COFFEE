@@ -1,6 +1,6 @@
-"""Repository mẫu cho unit test, KHÔNG lưu SQL Server."""
+"""In-memory repositories used only for local demo and unit tests."""
 from copy import deepcopy
-from src.order_service import OrderValidationError
+from datetime import datetime
 
 class SampleProductRepository:
     def __init__(self, products):
@@ -14,10 +14,12 @@ class InMemoryOrderRepository:
         self.orders = []
 
     def save(self, prepared):
-        if any(x["card_number"] == prepared["card_number"] and x["status"] != "HOAN_TAT"
-               for x in self.orders):
-            raise OrderValidationError("Số thẻ đang được sử dụng")
         order = deepcopy(prepared)
         order["order_id"] = len(self.orders) + 1
+        order["created_at"] = datetime.now().isoformat(timespec="seconds")
         self.orders.append(order)
         return deepcopy(order)
+
+    def list_orders(self, limit=100):
+        rows = [deepcopy(x) for x in self.orders if x["status"] in ("CHO_PHA", "DANG_PHA")]
+        return sorted(rows, key=lambda x: (x["created_at"], x["order_id"]), reverse=True)[:limit]
