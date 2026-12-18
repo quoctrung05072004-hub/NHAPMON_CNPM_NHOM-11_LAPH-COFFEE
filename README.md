@@ -37,7 +37,7 @@ Số thẻ khách nhận không gắn cố định với số bàn. Việc sửa
 | Xa Anh Thơ | Thiết kế cơ sở dữ liệu | [kaido-911](https://github.com/kaido-911) |
 | Hoàng Trương Ngọc Ánh | Thiết kế giao diện | [angt22588-glitch](https://github.com/angt22588-glitch) |
 | Mai Văn Cường | Phân tích quy trình pha chế và phục vụ | [cuong2k7-b](https://github.com/cuong2k7-b) |
-| Lê Viết Hưng | Kiến trúc hệ thống và kiểm thử | Đang cập nhật |
+| Lê Viết Hưng | Kiến trúc hệ thống và kiểm thử | [hungvietle1609-stack](https://github.com/hungvietle1609-stack) |
 
 ## Tài liệu dự án
 
