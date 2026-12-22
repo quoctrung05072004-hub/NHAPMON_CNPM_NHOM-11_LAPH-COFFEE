@@ -146,9 +146,9 @@ async function loadOrders() {
       throw new Error(`HTTP ${response.status}`);
     }
     const payload = await response.json();
-    const orders = Array.isArray(payload) ? payload : payload.orders;
+    const orders = Array.isArray(payload) ? payload : payload?.orders;
     if (!Array.isArray(orders)) {
-      throw new Error("Cấu trúc JSON không phải mảng đơn hàng");
+      throw new Error(" JSON đơn hàng không hợp lệ ");
     }
     setSourceBanner(false);
     hienThiDon(orders);
