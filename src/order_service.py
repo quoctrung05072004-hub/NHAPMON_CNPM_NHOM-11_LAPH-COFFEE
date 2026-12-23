@@ -1,9 +1,12 @@
 ﻿"""Nghiệp vụ tạo đơn LAPH CAFE; không phụ thuộc Flask hay SQL Server."""
 from decimal import Decimal, InvalidOperation
 
+ALLOWED_STATUSES = ("CHO_PHA", "DANG_PHA", "DA_PHA", "DA_GIAO", "DA_HUY")
+ALLOWED_PAYMENT_METHODS = ("CASH", "TRANSFER", "CARD")
+
 
 class OrderValidationError(ValueError):
-    """Dữ liệu tạo đơn không hợp lệ."""
+    """Dữ liệu tạo đơn hoặc cập nhật trạng thái không hợp lệ."""
 
 
 def _money(raw):
@@ -18,13 +21,38 @@ def _money(raw):
     return int(value)
 
 
+def normalize_card_number(card):
+    if not isinstance(card, str) or not card.strip() or len(card.strip()) > 30:
+        raise OrderValidationError("Số thẻ không hợp lệ")
+    return card.strip().upper()
+
+
+def normalize_status(status):
+    if not isinstance(status, str):
+        raise OrderValidationError("Trạng thái không hợp lệ")
+    cleaned = status.strip().upper()
+    if cleaned not in ALLOWED_STATUSES:
+        raise OrderValidationError("Trạng thái phải thuộc CHO_PHA, DANG_PHA, DA_PHA, DA_GIAO, DA_HUY")
+    return cleaned
+
+
+def normalize_payment_method(method):
+    if method is None or (isinstance(method, str) and not method.strip()):
+        return "CASH"
+    if not isinstance(method, str):
+        raise OrderValidationError("Phương thức thanh toán không hợp lệ")
+    cleaned = method.strip().upper()
+    if cleaned not in ALLOWED_PAYMENT_METHODS:
+        raise OrderValidationError("Phương thức thanh toán phải là CASH, TRANSFER hoặc CARD")
+    return cleaned
+
+
 def prepare_order(payload, products):
     """Tính đơn giá theo danh mục đáng tin cậy, không tin giá gửi từ trình duyệt."""
     if not isinstance(payload, dict):
         raise OrderValidationError("Dữ liệu đơn phải là đối tượng JSON")
-    card = payload.get("card_number")
-    if not isinstance(card, str) or not card.strip() or len(card.strip()) > 30:
-        raise OrderValidationError("Số thẻ không hợp lệ")
+    card_number = normalize_card_number(payload.get("card_number"))
+    payment_method = normalize_payment_method(payload.get("payment_method"))
     items = payload.get("items")
     if not isinstance(items, list) or not items:
         raise OrderValidationError("Đơn hàng phải có ít nhất một món")
@@ -66,7 +94,8 @@ def prepare_order(payload, products):
             "status": "CHO_PHA",
         })
     return {
-        "card_number": card.strip().upper(),
+        "card_number": card_number,
+        "payment_method": payment_method,
         "items": output,
         "total_amount": total,
         "status": "CHO_PHA",
