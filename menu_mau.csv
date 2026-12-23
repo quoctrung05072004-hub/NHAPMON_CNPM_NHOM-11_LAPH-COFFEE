@@ -1,0 +1,39 @@
+product_id,name,price,available,category
+1,Cà Phê Muối,28000,True,Phin Coffee
+2,Phin Đen/Sữa,25000,True,Phin Coffee
+3,Cà Phê Dừa,39000,True,Phin Coffee
+4,Latte Quế S'more,55000,True,Hot Beverages
+5,Sô-cô-la Kem Muối,45000,True,Hot Beverages
+6,Trà Gừng Cam Quế Mật Ong,35000,True,Hot Beverages
+7,Espresso Đen/Sữa,20000,True,Espresso
+8,Cà Phê Đen/Sữa SG,28000,True,Espresso
+9,Americano,28000,True,Espresso
+10,Bạc Xỉu,35000,True,Espresso
+11,Latte/Cappuccino,39000,True,Espresso
+12,Cà Phê Kem Trứng,39000,True,Espresso
+13,Latte Kem Cheese,45000,True,Espresso
+14,Cà Phê Trứng Croissant,45000,True,Espresso
+15,Tắc Muối Thạch Chanh Aiyu,35000,True,Juice
+16,Ổi Hồng Muối Ô Mai,35000,True,Juice
+17,Cam,35000,True,Juice
+18,Dừa Vải,35000,True,Juice
+19,Chanh Xí Muội,30000,True,Juice
+20,Cold Brew Mãng Cầu,45000,True,Cold Brew
+21,Cold Brew Dứa,45000,False,Cold Brew
+22,Cold Brew Bưởi,39000,True,Cold Brew
+23,Cold Brew Cam Vàng,39000,True,Cold Brew
+24,Haru Matcha Latte,55000,True,Matcha
+25,Aki Matcha Latte,45000,True,Matcha
+26,Matcha Dừa,45000,True,Matcha
+27,Matcha Dâu Tây,45000,True,Matcha
+28,Matcha Xoài,45000,True,Matcha
+29,Trà Me Dứa Hạt Đác,45000,True,Tea / Milk Tea
+30,Trà Mãng Cầu Pha Lê,45000,True,Tea / Milk Tea
+31,Lục Trà Lài Vải Hoa Hồng,45000,True,Tea / Milk Tea
+32,Hồng Trà Đào Thạch Đào,45000,True,Tea / Milk Tea
+33,Trà Sữa Bơ Gạo Rang,39000,True,Tea / Milk Tea
+34,Lục Trà Sữa Hồng Đào,39000,True,Tea / Milk Tea
+35,Xoài,45000,True,Smoothies
+36,Dâu tây,45000,True,Smoothies
+37,Bơ Già Dừa Non,45000,True,Creative Mix
+38,Cacao Cốt Dừa,39000,False,Creative Mix
