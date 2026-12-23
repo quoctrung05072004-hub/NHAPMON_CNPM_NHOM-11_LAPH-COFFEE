@@ -1,75 +1,271 @@
 {
-  "count": 10,
+  "count": 38,
   "products": [
     {
       "available": true,
-      "category": "Cà phê",
-      "name": "Cà phê sữa",
+      "category": "Phin Coffee",
+      "name": "Cà Phê Muối",
       "price": 28000,
       "product_id": 1
     },
     {
       "available": true,
-      "category": "Trà",
-      "name": "Trà đào",
-      "price": 35000,
+      "category": "Phin Coffee",
+      "name": "Phin Đen/Sữa",
+      "price": 25000,
       "product_id": 2
     },
     {
-      "available": false,
-      "category": "Bánh",
-      "name": "Bánh ngọt",
-      "price": 25000,
+      "available": true,
+      "category": "Phin Coffee",
+      "name": "Cà Phê Dừa",
+      "price": 39000,
       "product_id": 3
     },
     {
       "available": true,
-      "category": "Cà phê",
-      "name": "Cà phê đen",
-      "price": 22000,
+      "category": "Hot Beverages",
+      "name": "Latte Quế S'more",
+      "price": 55000,
       "product_id": 4
     },
     {
       "available": true,
-      "category": "Cà phê",
-      "name": "Bạc xỉu",
-      "price": 30000,
+      "category": "Hot Beverages",
+      "name": "Sô-cô-la Kem Muối",
+      "price": 45000,
       "product_id": 5
     },
     {
       "available": true,
-      "category": "Trà",
-      "name": "Trà vải",
+      "category": "Hot Beverages",
+      "name": "Trà Gừng Cam Quế Mật Ong",
       "price": 35000,
       "product_id": 6
     },
     {
       "available": true,
-      "category": "Đá xay",
-      "name": "Matcha đá xay",
-      "price": 45000,
+      "category": "Espresso",
+      "name": "Espresso Đen/Sữa",
+      "price": 20000,
       "product_id": 7
     },
     {
       "available": true,
-      "category": "Sữa",
-      "name": "Sữa tươi trân châu đường đen",
-      "price": 38000,
+      "category": "Espresso",
+      "name": "Cà Phê Đen/Sữa SG",
+      "price": 28000,
       "product_id": 8
     },
     {
-      "available": false,
-      "category": "Trà",
-      "name": "Trà sen vàng",
-      "price": 40000,
+      "available": true,
+      "category": "Espresso",
+      "name": "Americano",
+      "price": 28000,
       "product_id": 9
     },
     {
       "available": true,
-      "category": "Bánh",
-      "name": "Bánh croissant",
-      "price": 32000,
+      "category": "Espresso",
+      "name": "Bạc Xỉu",
+      "price": 35000,
       "product_id": 10
+    },
+    {
+      "available": true,
+      "category": "Espresso",
+      "name": "Latte/Cappuccino",
+      "price": 39000,
+      "product_id": 11
+    },
+    {
+      "available": true,
+      "category": "Espresso",
+      "name": "Cà Phê Kem Trứng",
+      "price": 39000,
+      "product_id": 12
+    },
+    {
+      "available": true,
+      "category": "Espresso",
+      "name": "Latte Kem Cheese",
+      "price": 45000,
+      "product_id": 13
+    },
+    {
+      "available": true,
+      "category": "Espresso",
+      "name": "Cà Phê Trứng Croissant",
+      "price": 45000,
+      "product_id": 14
+    },
+    {
+      "available": true,
+      "category": "Juice",
+      "name": "Tắc Muối Thạch Chanh Aiyu",
+      "price": 35000,
+      "product_id": 15
+    },
+    {
+      "available": true,
+      "category": "Juice",
+      "name": "Ổi Hồng Muối Ô Mai",
+      "price": 35000,
+      "product_id": 16
+    },
+    {
+      "available": true,
+      "category": "Juice",
+      "name": "Cam",
+      "price": 35000,
+      "product_id": 17
+    },
+    {
+      "available": true,
+      "category": "Juice",
+      "name": "Dừa Vải",
+      "price": 35000,
+      "product_id": 18
+    },
+    {
+      "available": true,
+      "category": "Juice",
+      "name": "Chanh Xí Muội",
+      "price": 30000,
+      "product_id": 19
+    },
+    {
+      "available": true,
+      "category": "Cold Brew",
+      "name": "Cold Brew Mãng Cầu",
+      "price": 45000,
+      "product_id": 20
+    },
+    {
+      "available": false,
+      "category": "Cold Brew",
+      "name": "Cold Brew Dứa",
+      "price": 45000,
+      "product_id": 21
+    },
+    {
+      "available": true,
+      "category": "Cold Brew",
+      "name": "Cold Brew Bưởi",
+      "price": 39000,
+      "product_id": 22
+    },
+    {
+      "available": true,
+      "category": "Cold Brew",
+      "name": "Cold Brew Cam Vàng",
+      "price": 39000,
+      "product_id": 23
+    },
+    {
+      "available": true,
+      "category": "Matcha",
+      "name": "Haru Matcha Latte",
+      "price": 55000,
+      "product_id": 24
+    },
+    {
+      "available": true,
+      "category": "Matcha",
+      "name": "Aki Matcha Latte",
+      "price": 45000,
+      "product_id": 25
+    },
+    {
+      "available": true,
+      "category": "Matcha",
+      "name": "Matcha Dừa",
+      "price": 45000,
+      "product_id": 26
+    },
+    {
+      "available": true,
+      "category": "Matcha",
+      "name": "Matcha Dâu Tây",
+      "price": 45000,
+      "product_id": 27
+    },
+    {
+      "available": true,
+      "category": "Matcha",
+      "name": "Matcha Xoài",
+      "price": 45000,
+      "product_id": 28
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Trà Me Dứa Hạt Đác",
+      "price": 45000,
+      "product_id": 29
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Trà Mãng Cầu Pha Lê",
+      "price": 45000,
+      "product_id": 30
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Lục Trà Lài Vải Hoa Hồng",
+      "price": 45000,
+      "product_id": 31
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Hồng Trà Đào Thạch Đào",
+      "price": 45000,
+      "product_id": 32
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Trà Sữa Bơ Gạo Rang",
+      "price": 39000,
+      "product_id": 33
+    },
+    {
+      "available": true,
+      "category": "Tea / Milk Tea",
+      "name": "Lục Trà Sữa Hồng Đào",
+      "price": 39000,
+      "product_id": 34
+    },
+    {
+      "available": true,
+      "category": "Smoothies",
+      "name": "Xoài",
+      "price": 45000,
+      "product_id": 35
+    },
+    {
+      "available": true,
+      "category": "Smoothies",
+      "name": "Dâu tây",
+      "price": 45000,
+      "product_id": 36
+    },
+    {
+      "available": true,
+      "category": "Creative Mix",
+      "name": "Bơ Già Dừa Non",
+      "price": 45000,
+      "product_id": 37
+    },
+    {
+      "available": false,
+      "category": "Creative Mix",
+      "name": "Cacao Cốt Dừa",
+      "price": 39000,
+      "product_id": 38
     }
   ]
 }

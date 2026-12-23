@@ -1,12 +1,12 @@
-# LAPH CAFE – API menu Sprint 1
+# LAPH CAFE – API menu 38 món
 
 Lê Viết Hưng · LAPH11-28 · [US02 – Xem menu và giá bán](PRODUCT_BACKLOG.md#us02--xem-menu-và-giá-bán)
 
-`GET /api/products` mặc định đọc **10 món mẫu trong bộ nhớ**. Menu chưa đọc SQL Server. Cấu hình cơ sở dữ liệu của API đơn hàng không tự đổi nguồn menu.
+`GET /api/products` trả về danh sách món và số lượng phần tử trong danh sách. Bản chạy riêng dùng **38 món thuộc 9 danh mục** từ bảng menu của nhóm, lưu trong bộ nhớ. Trong ứng dụng chung, Trung có thể dùng cùng nguồn SQL Server cho cả menu và đơn hàng.
 
-## Chạy trên Windows
+## Chạy thử trên Windows
 
-Mở PowerShell ở thư mục gốc của nhánh `feature/hung-sprint1-products` với Python 3.11 trở lên. Tệp [requirements-dev.txt](../requirements-dev.txt) cài các thư viện chung trong [requirements.txt](../requirements.txt) và bổ sung pytest. Có thể chạy menu mẫu mà không cần máy chủ SQL.
+Mở PowerShell ở thư mục gốc của nhánh `feature/hung-sprint1-products`. Dùng Python 3.11 trở lên. [requirements-dev.txt](../requirements-dev.txt) đã bao gồm [requirements.txt](../requirements.txt) và pytest.
 
 ```powershell
 py -m venv .venv
@@ -16,60 +16,81 @@ py -m venv .venv
 .\.venv\Scripts\python.exe hung_app.py
 ```
 
-Giữ cửa sổ chạy Flask, mở PowerShell thứ hai để xem JSON.
+Mở PowerShell thứ hai. Địa chỉ gốc cho biết ứng dụng đang dùng dữ liệu mẫu (`mode = sample`).
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:5001/api/products | ConvertTo-Json -Depth 5
+Invoke-RestMethod http://127.0.0.1:5001/
+$menu = Invoke-RestMethod http://127.0.0.1:5001/api/products
+$menu | ConvertTo-Json -Depth 5
+$menu.products | Where-Object { $_.available -eq $false }
 ```
 
-Nhấn Ctrl+C ở cửa sổ thứ nhất để dừng máy chủ thử nghiệm.
+Nhấn Ctrl+C ở cửa sổ chạy Flask để dừng máy chủ.
 
-## Kiểm tra phản hồi
+## Kết quả cần đối chiếu
 
-Khi thành công, API trả HTTP 200 và JSON có `products` là mảng, `count` bằng số phần tử. Menu mẫu có `count = 10`. Chỉ **ID 3 (Bánh ngọt)** và **ID 9 (Trà sen vàng)** có `available = false`.
+Khi yêu cầu thành công, API trả HTTP 200. Trường `count` bằng số phần tử trong `products`. Mỗi món có năm trường.
 
-| Trường | Kiểu và quy tắc |
+| Trường | Quy tắc |
 |---|---|
-| `product_id` | Số nguyên dương duy nhất trong danh sách |
-| `name` | Chuỗi tên món có nội dung |
-| `price` | Số nguyên không âm, đơn vị đồng |
-| `available` | Boolean, `true` khi còn bán và `false` khi hết hàng |
-| `category` | Tên danh mục đã bỏ khoảng trắng hai đầu. Dùng “Khác” khi bị thiếu, bằng `null` hoặc trống |
+| `product_id` | Số nguyên dương duy nhất |
+| `name` | Tên món có nội dung |
+| `price` | Giá nguyên không âm, tính bằng đồng |
+| `available` | Boolean cho biết món còn bán hay đã hết |
+| `category` | Tên danh mục. Giá trị thiếu, rỗng hoặc `null` được hiển thị là “Khác”. |
 
-Nguồn trả danh sách rỗng thì phản hồi là `{"products":[],"count":0}`. Nếu dữ liệu sai định dạng, có mã trùng hoặc giá âm, API trả HTTP 500 và `{"error":"Dữ liệu menu không hợp lệ"}`.
+Bộ dữ liệu chuẩn có ID từ 1 đến 38. Chỉ **Cold Brew Dứa (21)** và **Cacao Cốt Dừa (38)** được đặt hết hàng để kiểm thử. Dữ liệu SQL được đọc lại sau mỗi yêu cầu. Nguồn rỗng trả `{"products":[],"count":0}`.
 
-Minh chứng chạy riêng trên Linux ngày 23/12/2026 gồm [ảnh terminal pytest](minh-chung/LAPH11-28/pytest.png) và [JSON nhận từ Flask](minh-chung/LAPH11-28/products.json). Bộ kiểm thử menu có 17 bài, nằm trong tổng số 20 bài trên nhánh này. Kết quả chỉ áp dụng cho phiên bản đã kiểm tra với dữ liệu mẫu.
+| Tình huống | HTTP | JSON |
+|---|---:|---|
+| Dữ liệu sai định dạng, trùng mã hoặc giá âm | 500 | `{"error":"Dữ liệu menu không hợp lệ"}` |
+| Lỗi kết nối hoặc truy vấn SQL | 503 | `{"error":"Không đọc được menu từ cơ sở dữ liệu"}` |
 
-## Đăng ký trong ứng dụng chung của Trung
+## Đăng ký trong app.py của nhóm
 
-Trong `app.py`, đặt dòng import cùng các import khác. Dòng đăng ký đặt **một lần** sau khi tạo `app`, cạnh Blueprint đơn hàng và trước khi phục vụ yêu cầu đầu tiên.
+Giữ [hung_app.py](../hung_app.py) để thử riêng ở cổng 5001. Trong ứng dụng chung, đặt hai dòng import ở đầu tệp và đăng ký Blueprint một lần trước khi nhận yêu cầu. Ứng dụng của Trung đã đặt `LAPH_STORAGE_MODE` và tạo hàm `connect` ở chế độ SQL Server.
 
 ```python
 from src.product_api import make_products_blueprint
+from src.product_catalog import get_sample_products, make_sql_products_provider
 
-app.register_blueprint(make_products_blueprint())
+if app.config["LAPH_STORAGE_MODE"] == "sqlserver":
+    menu_provider = make_sql_products_provider(connect)
+else:
+    menu_provider = get_sample_products
+
+app.register_blueprint(make_products_blueprint(menu_provider))
 ```
 
-Blueprint đã có tiền tố `/api`. Giữ nguyên `app.py` của nhóm làm điểm chạy chính. [hung_app.py](../hung_app.py) chỉ phục vụ việc thử riêng ở cổng 5001.
+Trong chế độ SQL Server, hàm đọc menu ghép `dbo.products` với `dbo.categories` qua `category_id`, sắp xếp theo `product_id` và đóng kết nối sau mỗi lần đọc. Khi nguồn SQL gặp lỗi, API trả 503 và giữ nguyên nguồn dữ liệu đã cấu hình.
 
-Khi ứng dụng chung chạy ở cổng 5000, kiểm tra `GET /api/products` trên cổng này và tạo thử đơn ở `POST /api/orders` với ID 1 số lượng 2 và ID 2 số lượng 1. Tổng dự kiến là 91.000 đồng theo giá mẫu.
-
-### Dùng chung dữ liệu khi trình diễn
-
-Ở bản demo của PR #16 và #21, kho tạo đơn mới có ID 1–3 và tên ID 3 là “Bánh”. Nếu giữ nguyên kho này, đơn chứa món số 4 dù còn bán trên menu vẫn bị từ chối. Để dùng đủ 10 món, Trung có thể thay phần khởi tạo kho sản phẩm **chỉ ở chế độ demo** bằng đoạn sau.
+Trong chế độ demo, dùng cùng bộ 38 món khi khởi tạo kho sản phẩm cho `OrderService`. Thay phần khai báo kho sản phẩm mẫu trong nhánh demo bằng đoạn sau.
 
 ```python
-from src.product_catalog import get_sample_products
-
 products = SampleProductRepository({
-    item["product_id"]: item for item in get_sample_products()
+    p["product_id"]: p for p in get_sample_products()
 })
 ```
 
-Truyền `products` trực tiếp làm đối số đầu của `OrderService`. Kiểm tra ID 4 được chấp nhận, ID 3 và 9 bị từ chối do hết hàng. Giữ nguyên nhánh khởi tạo SQL Server.
+## Thử đơn B05 sau khi ghép
 
-### Khi kết nối SQL Server
+Gửi yêu cầu sau tới `POST /api/orders` trên ứng dụng chung. Máy chủ tự lấy giá. Trình duyệt chỉ gửi thẻ, phương thức thanh toán và từng dòng món.
 
-Thay dòng đăng ký mặc định bằng `app.register_blueprint(make_products_blueprint(product_provider=load_products))` sau khi có hàm `load_products` đọc cùng nguồn với đơn hàng. Hàm không nhận tham số và trả danh sách các từ điển theo bảng trên. [Bộ chuẩn hóa](../src/product_catalog.py) cũng nhận các khóa `id`, `product_name`, `list_price`, `is_available`. Nguồn cần chuyển giá sang số nguyên đồng và trạng thái sang boolean trước khi trả về.
+```json
+{
+  "card_number": "B05",
+  "payment_method": "CASH",
+  "items": [
+    {"product_id": 1, "quantity": 2, "note": "Ít đường"},
+    {"product_id": 32, "quantity": 1, "note": "Không đá"}
+  ]
+}
+```
 
-Đối chiếu mã, giá, trạng thái với bảng sản phẩm trên SQL Server thử nghiệm trước khi báo đã tích hợp. Các giá trị 10 món và hai mã hết hàng chỉ áp dụng cho bộ mẫu.
+Tổng dự kiến là **101.000 đồng**, gồm hai Cà Phê Muối giá 28.000 đồng mỗi ly và một Hồng Trà Đào Thạch Đào giá 45.000 đồng. Kiểm tra ghi chú trên từng dòng, sau đó thử riêng ID 21 và 38 để xác nhận ứng dụng từ chối món hết hàng.
+
+## Minh chứng ngày 23/12/2026
+
+- [Ảnh chạy pytest](minh-chung/LAPH11-28/pytest.png) trên Linux với Python 3.12.16. Bộ kiểm thử có 24 bài menu trong tổng số 27 bài của nhánh.
+- [Ảnh gọi API](minh-chung/LAPH11-28/products.png) và [JSON đầy đủ](minh-chung/LAPH11-28/products.json) từ Flask ở chế độ mẫu.
+- Kiểm thử tự động dùng kết nối SQL giả lập. Nhóm cần đối chiếu dữ liệu với SQL Server thật trên máy tích hợp.
