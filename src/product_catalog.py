@@ -40,6 +40,7 @@ def normalize_products(rows):
         raw_name = row.get("name", row.get("product_name"))
         raw_price = row.get("price", row.get("list_price"))
         raw_available = row.get("available", row.get("is_available"))
+        category = row.get("category")
         if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id <= 0:
             raise ValueError(f"Mã món thứ {index} không hợp lệ")
         if not isinstance(raw_name, str) or not raw_name.strip():
@@ -48,12 +49,14 @@ def normalize_products(rows):
             raise ValueError(f"Giá món thứ {index} không hợp lệ")
         if not isinstance(raw_available, bool):
             raise ValueError(f"Trạng thái món thứ {index} không hợp lệ")
+        if category is not None and not isinstance(category, str):
+            raise ValueError(f"Danh mục món thứ {index} không hợp lệ")
         output.append({
             "product_id": raw_id,
             "name": raw_name.strip(),
             "price": raw_price,
             "available": raw_available,
-            "category": str(row.get("category", "Khác")),
+            "category": (category or "").strip() or "Khác",
         })
     if len({p["product_id"] for p in output}) != len(output):
         raise ValueError("Trùng mã sản phẩm")

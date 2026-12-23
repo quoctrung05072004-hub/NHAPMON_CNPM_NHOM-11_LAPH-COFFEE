@@ -1,0 +1,75 @@
+{
+  "count": 10,
+  "products": [
+    {
+      "available": true,
+      "category": "Cà phê",
+      "name": "Cà phê sữa",
+      "price": 28000,
+      "product_id": 1
+    },
+    {
+      "available": true,
+      "category": "Trà",
+      "name": "Trà đào",
+      "price": 35000,
+      "product_id": 2
+    },
+    {
+      "available": false,
+      "category": "Bánh",
+      "name": "Bánh ngọt",
+      "price": 25000,
+      "product_id": 3
+    },
+    {
+      "available": true,
+      "category": "Cà phê",
+      "name": "Cà phê đen",
+      "price": 22000,
+      "product_id": 4
+    },
+    {
+      "available": true,
+      "category": "Cà phê",
+      "name": "Bạc xỉu",
+      "price": 30000,
+      "product_id": 5
+    },
+    {
+      "available": true,
+      "category": "Trà",
+      "name": "Trà vải",
+      "price": 35000,
+      "product_id": 6
+    },
+    {
+      "available": true,
+      "category": "Đá xay",
+      "name": "Matcha đá xay",
+      "price": 45000,
+      "product_id": 7
+    },
+    {
+      "available": true,
+      "category": "Sữa",
+      "name": "Sữa tươi trân châu đường đen",
+      "price": 38000,
+      "product_id": 8
+    },
+    {
+      "available": false,
+      "category": "Trà",
+      "name": "Trà sen vàng",
+      "price": 40000,
+      "product_id": 9
+    },
+    {
+      "available": true,
+      "category": "Bánh",
+      "name": "Bánh croissant",
+      "price": 32000,
+      "product_id": 10
+    }
+  ]
+}
