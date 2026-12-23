@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Phục vụ - LAPH CAFE</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font-family:system-ui,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:20px}.w{max-width:1000px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+a,button{padding:7px 12px;border-radius:8px;border:0;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px}
+.p{background:#5c3a21;color:#fff}.s{background:#efe6db;color:#3d2817}.ok{background:#1b6b3a;color:#fff}.wn{background:#b45309;color:#fff}.dg{background:#b91c1c;color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:#fff;border-radius:12px;padding:16px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.b{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.DA_PHA{background:#dcfce7;color:#166534}.DANG_PHA{background:#fef3c7;color:#92400e}.CHO_PHA{background:#e5e7eb;color:#374151}
+.r{display:flex;gap:6px;margin:8px 0}.r input{flex:1;padding:7px;border:1px solid #d6ccc2;border-radius:6px}.a{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#m{display:none;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:14px}.m1{background:#dcfce7;color:#166534}.m0{background:#fee2e2;color:#991b1b}
+</style></head><body><div class="w"><header><h2>Phục vụ (US09–US11)</h2><div><button class="p" onclick="ld()">Làm mới</button> <a class="s" href="/">Trang chủ</a> <a class="s" href="/barista/">Pha chế</a></div></header><div id="m"></div><div id="g" class="g"></div></div><script>
+const L={DA_PHA:"Sẵn sàng giao",DANG_PHA:"Đang pha",CHO_PHA:"Chờ pha"};
+function msg(t,e){const x=document.getElementById("m");x.textContent=t;x.className=e?"m0":"m1";x.style.display="block"}
+function mn(v){return Number(v||0).toLocaleString("vi-VN")+" đ"}
+async function ld(){try{const r=await fetch("/api/service/orders"),d=await r.json();if(!r.ok)throw new Error(d.error||"Lỗi");
+const o=d.orders||[];document.getElementById("g").innerHTML=o.length?o.map(x=>`<div class="c"><div style="display:flex;justify-content:space-between"><b>#${x.order_id} • Thẻ ${x.card_number}</b><span class="b ${x.status}">${L[x.status]||x.status}</span></div>
+<div style="font-size:13px;color:#6e5a4c;margin:6px 0">Vị trí: <b>${x.current_location||"Chưa rõ"}</b> • ${mn(x.total_amount)}</div>
+<ul style="padding-left:18px;margin:6px 0;font-size:14px">${(x.items||[]).map(i=>`<li>${i.quantity}x ${i.name}${i.note?" ("+i.note+")":""}</li>`).join("")}</ul>
+<div class="r"><input id="l-${x.order_id}" placeholder="VD: Bàn 3 - Tầng 1" value="${x.current_location||""}"><button class="s" onclick="sv('${x.card_number}',${x.order_id})">Lưu vị trí</button></div>
+<div class="a">${x.status==="DA_PHA"?`<button class="ok" onclick="dl(${x.order_id})">Đã giao</button>`:""}${!x.session_closed?`<button class="wn" onclick="cl('${x.card_number}')">Đóng thẻ</button>`:""}${(x.status==="CHO_PHA"||x.status==="DANG_PHA")?`<button class="dg" onclick="cn(${x.order_id})">Hủy đơn</button>`:""}</div></div>`).join(""):'<div class="c">Chưa có đơn cần phục vụ.</div>'}catch(e){msg(e.message,1)}}
+async function sv(c,id){const v=document.getElementById("l-"+id).value.trim();if(!v)return msg("Chưa nhập vị trí",1);const r=await fetch("/api/sessions/"+encodeURIComponent(c)+"/location",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({location:v})});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã lưu vị trí thẻ "+c);ld()}
+async function dl(id){const r=await fetch("/api/orders/"+id+"/status",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"DA_GIAO"})});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã giao đơn #"+id);ld()}
+async function cl(c){if(!confirm("Đóng thẻ "+c+"?"))return;const r=await fetch("/api/sessions/"+encodeURIComponent(c)+"/close",{method:"POST"});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã đóng thẻ "+c);ld()}
+async function cn(id){if(!confirm("Hủy đơn #"+id+"?"))return;const r=await fetch("/api/orders/"+id+"/cancel",{method:"POST"});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã hủy đơn #"+id);ld()}
+ld();setInterval(ld,10000);</script></body></html>

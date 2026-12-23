@@ -11,6 +11,9 @@ from src.product_catalog import get_sample_products, make_sql_products_provider
 BASE_DIR = Path(__file__).resolve().parent
 CASHIER_DIR = BASE_DIR / "src" / "ui" / "cashier"
 BARISTA_DIR = BASE_DIR / "giao dien"
+SERVICE_DIR = BASE_DIR / "src" / "ui" / "service"
+REPORTS_DIR = BASE_DIR / "src" / "ui" / "reports"
+ADMIN_DIR = BASE_DIR / "src" / "ui" / "admin"
 
 app = Flask(__name__)
 
@@ -20,8 +23,10 @@ require_sql = os.getenv("LAPH_REQUIRE_SQL", "0").strip() == "1"
 if require_sql and not db_server:
     raise RuntimeError("LAPH_REQUIRE_SQL=1 nhung chua cau hinh LAPH_DB_SERVER")
 
+connect = None
 if db_server:
     from src.sql_repositories import make_sql_connection_factory, SqlProductRepository, SqlOrderRepository
+    from src.extra_api import make_extra_blueprint
     connect = make_sql_connection_factory()
     products = SqlProductRepository(connect)
     orders = SqlOrderRepository(connect)
@@ -44,6 +49,8 @@ else:
 service = OrderService(products, orders)
 app.register_blueprint(make_order_blueprint(service))
 app.register_blueprint(make_products_blueprint(product_provider))
+if connect is not None:
+    app.register_blueprint(make_extra_blueprint(connect))
 
 
 @app.get("/")
@@ -118,6 +125,20 @@ def barista_index():
 @app.get("/barista/<path:filename>")
 def barista_assets(filename):
     return send_from_directory(BARISTA_DIR, filename)
+
+
+@app.get("/service")
+def service_redirect(): return redirect("/service/")
+@app.get("/service/")
+def service_index(): return send_from_directory(SERVICE_DIR, "index.html")
+@app.get("/reports")
+def reports_redirect(): return redirect("/reports/")
+@app.get("/reports/")
+def reports_index(): return send_from_directory(REPORTS_DIR, "index.html")
+@app.get("/admin")
+def admin_redirect(): return redirect("/admin/")
+@app.get("/admin/")
+def admin_index(): return send_from_directory(ADMIN_DIR, "index.html")
 
 
 if __name__ == "__main__":
