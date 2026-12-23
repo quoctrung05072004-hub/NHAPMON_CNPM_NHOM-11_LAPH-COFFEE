@@ -1,6 +1,7 @@
-"""Flask order API: POST creates order, GET provides barista queue."""
+﻿"""Flask order API: POST creates order, GET provides barista queue."""
 from flask import Blueprint, jsonify, request
 from src.order_service import OrderValidationError
+
 
 def make_order_blueprint(order_service):
     bp = Blueprint("orders", __name__, url_prefix="/api")
@@ -13,6 +14,8 @@ def make_order_blueprint(order_service):
             saved = order_service.create_order(request.get_json(silent=True))
         except OrderValidationError as exc:
             return jsonify({"error": str(exc)}), 400
+        except Exception:
+            return jsonify({"error": "Lỗi cơ sở dữ liệu khi tạo đơn hàng"}), 503
         return jsonify(saved), 201
 
     @bp.get("/orders")
@@ -20,6 +23,9 @@ def make_order_blueprint(order_service):
         repo = order_service.order_repository
         if not hasattr(repo, "list_orders"):
             return jsonify({"error": "Chưa cấu hình kho dữ liệu đơn hàng"}), 503
-        return jsonify({"orders": repo.list_orders(limit=100)}), 200
+        try:
+            return jsonify({"orders": repo.list_orders(limit=100)}), 200
+        except Exception:
+            return jsonify({"error": "Lỗi cơ sở dữ liệu khi đọc danh sách đơn"}), 503
 
     return bp
