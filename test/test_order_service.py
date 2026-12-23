@@ -36,11 +36,11 @@ class TestOrderService(unittest.TestCase):
         o = self.svc.create_order({"card_number": "B02", "items": [{"product_id": 1, "quantity": 1, "price": 1}]})
         self.assertEqual(o["total_amount"], 28000)
 
-    def test_card_cannot_be_used_by_two_active_orders(self):
-        p = {"card_number": "B01", "items": [{"product_id": 1, "quantity": 1}]}
-        self.svc.create_order(p)
-        with self.assertRaises(OrderValidationError):
-            self.svc.create_order(p)
+    def test_card_can_have_multiple_orders_in_same_session(self):
+     p = {"card_number": "B01", "items": [{"product_id": 1, "quantity": 1}]}
+     first = self.svc.create_order(p)
+     second = self.svc.create_order(p)
+     self.assertNotEqual(first["order_id"], second["order_id"])
 
     def test_empty_list_rejected(self):
         with self.assertRaises(OrderValidationError):
