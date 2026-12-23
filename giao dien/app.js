@@ -1,32 +1,49 @@
+
 const SAMPLE_ORDERS = [
   {
     order_id: 201,
-    card_number: "15",
-    created_at: "2026-12-02 09:10:00",
+    card_number: "B05",
+    current_location: "Bàn 3 - Tầng 1",
+    created_at: "2026-12-23 09:10:00",
+    status: "CHO_PHA",
     items: [
-      { name: "Trà đào cam sả", quantity: 1, note: "Ít đường, nhiều đá" },
-      { name: "Cà phê sữa đá", quantity: 2, note: "Không đá" },
-      { name: "Trà vải hoa hồng", quantity: 1, note: "" }
+      {
+        product_id: 1,
+        name: "Cà Phê Muối",
+        quantity: 2,
+        note: "Ít đường"
+      },
+      {
+        product_id: 32,
+        name: "Hồng Trà Đào Thạch Đào",
+        quantity: 1,
+        note: "Không đá"
+      }
     ]
   },
   {
     order_id: 202,
-    card_number: "07",
-    created_at: "2026-12-02 09:18:00",
+    card_number: "B07",
+    current_location: "Chưa cập nhật",
+    created_at: "2026-12-23 09:18:00",
+    status: "DANG_PHA",
     items: [
-      { name: "Bạc xỉu", quantity: 1, note: "Ít ngọt" },
-      { name: "Matcha latte", quantity: 1, note: "50% đá" }
-    ]
-  },
-  {
-    order_id: 203,
-    card_number: "22",
-    created_at: "2026-12-02 09:25:00",
-    items: [
-      { name: "Cà phê đen đá", quantity: 1, note: "" }
+      {
+        product_id: 10,
+        name: "Bạc Xỉu",
+        quantity: 1,
+        note: "Sữa yến mạch"
+      },
+      {
+        product_id: 24,
+        name: "Haru Matcha Latte",
+        quantity: 1,
+        note: "50% đá"
+      }
     ]
   }
 ];
+
 
 function parseTimestamp(dateStr) {
   if (!dateStr) return 0;
@@ -65,10 +82,28 @@ function createOrderElement(order) {
   timeEl.className = "order-time";
   timeEl.textContent = `Thời gian tạo: ${order.created_at || "Chưa rõ"}`;
 
+  const locationEl = document.createElement("div");
+  locationEl.className = "order-location";
+  locationEl.textContent =
+    `Vị trí khách: ${order.current_location || "Chưa cập nhật vị trí"}`;
+
+  const statusLabels = {
+    CHO_PHA: "Chờ pha",
+    DANG_PHA: "Đang pha",
+    DA_PHA: "Đã pha – chờ giao",
+    DA_GIAO: "Đã giao",
+    DA_HUY: "Đã hủy"
+  };
+
+  const statusEl = document.createElement("span");
+  statusEl.className = `status-badge status-${order.status || "unknown"}`;
+  statusEl.textContent = statusLabels[order.status] || "Chưa rõ trạng thái";
+
   const itemList = document.createElement("div");
   itemList.className = "item-list";
 
   const items = Array.isArray(order.items) ? order.items : [];
+
   items.forEach((item) => {
     const row = document.createElement("div");
     row.className = "item-row";
@@ -87,9 +122,12 @@ function createOrderElement(order) {
 
     const note = document.createElement("div");
     note.className = "item-note";
-    const cleanNote = typeof item.note === "string" && item.note.trim() !== ""
-      ? item.note.trim()
-      : "Không có";
+
+    const cleanNote =
+      typeof item.note === "string" && item.note.trim() !== ""
+        ? item.note.trim()
+        : "Không có";
+
     note.textContent = `Ghi chú riêng: ${cleanNote}`;
 
     row.appendChild(top);
@@ -97,9 +135,36 @@ function createOrderElement(order) {
     itemList.appendChild(row);
   });
 
+  const actions = document.createElement("div");
+  actions.className = "order-actions";
+
+  const nextActions = {
+    CHO_PHA: { label: "Bắt đầu pha", status: "DANG_PHA" },
+    DANG_PHA: { label: "Đã pha xong", status: "DA_PHA" },
+    DA_PHA: { label: "Đã giao khách", status: "DA_GIAO" }
+  };
+
+  const nextAction = nextActions[order.status];
+
+  if (nextAction) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = nextAction.label;
+    button.addEventListener("click", () => {
+      updateOrderStatus(order.order_id, nextAction.status);
+    });
+    actions.appendChild(button);
+  }
+
   card.appendChild(header);
   card.appendChild(timeEl);
+  card.appendChild(locationEl);
+  card.appendChild(statusEl);
   card.appendChild(itemList);
+
+  if (nextAction) {
+    card.appendChild(actions);
+  }
 
   return card;
 }
@@ -140,6 +205,28 @@ function hienThiDon(orders) {
 }
 
 async function loadOrders() {
+  async function updateOrderStatus(orderId, nextStatus) {
+  try {
+    const response = await fetch(`/api/orders/${orderId}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        status: nextStatus
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || `HTTP ${response.status}`);
+    }
+
+    await loadOrders();
+  } catch (error) {
+    alert(`Chưa cập nhật được trạng thái đơn #${orderId}: ${error.message}`);
+  }
+}
   try {
     const response = await fetch("/api/orders", { cache: "no-store" });
     if (!response.ok) {
