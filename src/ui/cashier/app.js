@@ -1,12 +1,44 @@
 // Dữ liệu menu mẫu dùng khi GET /api/products chưa sẵn sàng hoặc đang test độc lập
 const SAMPLE_PRODUCTS = [
-  { id: 1, name: "Cà phê sữa đá", price: 25000, available: true, stock: 20 },
-  { id: 2, name: "Trà đào cam sả", price: 32000, available: true, stock: 15 },
-  { id: 3, name: "Bạc xỉu", price: 28000, available: true, stock: 12 },
-  { id: 4, name: "Matcha latte", price: 38000, available: false, stock: 0 },
-  { id: 5, name: "Trà tắc mật ong", price: 22000, available: true, stock: 25 }
+  { product_id: 1, name: "Cà Phê Muối", price: 28000, available: true, category: "Phin Coffee" },
+  { product_id: 2, name: "Phin Đen/Sữa", price: 25000, available: true, category: "Phin Coffee" },
+  { product_id: 3, name: "Cà Phê Dừa", price: 39000, available: true, category: "Phin Coffee" },
+  { product_id: 4, name: "Latte Quế S'more", price: 55000, available: true, category: "Hot Beverages" },
+  { product_id: 5, name: "Sô-cô-la Kem Muối", price: 45000, available: true, category: "Hot Beverages" },
+  { product_id: 6, name: "Trà Gừng Cam Quế Mật Ong", price: 35000, available: true, category: "Hot Beverages" },
+  { product_id: 7, name: "Espresso Đen/Sữa", price: 20000, available: true, category: "Espresso" },
+  { product_id: 8, name: "Cà Phê Đen/Sữa SG", price: 28000, available: true, category: "Espresso" },
+  { product_id: 9, name: "Americano", price: 28000, available: true, category: "Espresso" },
+  { product_id: 10, name: "Bạc Xỉu", price: 35000, available: true, category: "Espresso" },
+  { product_id: 11, name: "Latte/Cappuccino", price: 39000, available: true, category: "Espresso" },
+  { product_id: 12, name: "Cà Phê Kem Trứng", price: 39000, available: true, category: "Espresso" },
+  { product_id: 13, name: "Latte Kem Cheese", price: 45000, available: true, category: "Espresso" },
+  { product_id: 14, name: "Cà Phê Trứng Croissant", price: 45000, available: true, category: "Espresso" },
+  { product_id: 15, name: "Tắc Muối Thạch Chanh Aiyu", price: 35000, available: true, category: "Juice" },
+  { product_id: 16, name: "Ổi Hồng Muối Ô Mai", price: 35000, available: true, category: "Juice" },
+  { product_id: 17, name: "Cam", price: 35000, available: true, category: "Juice" },
+  { product_id: 18, name: "Dừa Vải", price: 35000, available: true, category: "Juice" },
+  { product_id: 19, name: "Chanh Xí Muội", price: 30000, available: true, category: "Juice" },
+  { product_id: 20, name: "Cold Brew Mãng Cầu", price: 45000, available: true, category: "Cold Brew" },
+  { product_id: 21, name: "Cold Brew Dứa", price: 45000, available: false, category: "Cold Brew" },
+  { product_id: 22, name: "Cold Brew Bưởi", price: 39000, available: true, category: "Cold Brew" },
+  { product_id: 23, name: "Cold Brew Cam Vàng", price: 39000, available: true, category: "Cold Brew" },
+  { product_id: 24, name: "Haru Matcha Latte", price: 55000, available: true, category: "Matcha" },
+  { product_id: 25, name: "Aki Matcha Latte", price: 45000, available: true, category: "Matcha" },
+  { product_id: 26, name: "Matcha Dừa", price: 45000, available: true, category: "Matcha" },
+  { product_id: 27, name: "Matcha Dâu Tây", price: 45000, available: true, category: "Matcha" },
+  { product_id: 28, name: "Matcha Xoài", price: 45000, available: true, category: "Matcha" },
+  { product_id: 29, name: "Trà Me Dứa Hạt Đác", price: 45000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 30, name: "Trà Mãng Cầu Pha Lê", price: 45000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 31, name: "Lục Trà Lài Vải Hoa Hồng", price: 45000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 32, name: "Hồng Trà Đào Thạch Đào", price: 45000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 33, name: "Trà Sữa Bơ Gạo Rang", price: 39000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 34, name: "Lục Trà Sữa Hồng Đào", price: 39000, available: true, category: "Tea / Milk Tea" },
+  { product_id: 35, name: "Xoài", price: 45000, available: true, category: "Smoothies" },
+  { product_id: 36, name: "Dâu tây", price: 45000, available: true, category: "Smoothies" },
+  { product_id: 37, name: "Bơ Già Dừa Non", price: 45000, available: true, category: "Creative Mix" },
+  { product_id: 38, name: "Cacao Cốt Dừa", price: 39000, available: false, category: "Creative Mix" },
 ];
-
 let products = [...SAMPLE_PRODUCTS];
 let cart = []; // Mỗi phần tử: { product_id, name, price, stock, quantity, note }
 
@@ -77,7 +109,8 @@ function normalizeProducts(rawList) {
       name: String(item.name ?? item.product_name ?? `Món #${id}`),
       price,
       stock,
-      available
+      available,
+      category: String(item.category ?? "")
     };
   });
 }
@@ -99,17 +132,19 @@ async function loadMenu() {
     elMenuSourceBadge.textContent = "Nguồn menu: GET /api/products";
   } catch (_err) {
     products = normalizeProducts(SAMPLE_PRODUCTS);
-    elMenuSourceBadge.textContent = "Nguồn menu: Dữ liệu mẫu";
+    elMenuSourceBadge.textContent = "Nguồn menu: Dữ liệu mẫu (chưa kết nối API)";
   }
   renderMenu();
 }
 
 function renderMenu() {
   const keyword = (elSearchInput.value || "").trim().toLowerCase();
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(keyword)
+  const category = document.getElementById("category-filter").value;
+  const filtered = products.filter(
+    (p) =>
+      p.name.toLowerCase().includes(keyword) &&
+      (category === "" || p.category === category)
   );
-
   elMenuList.innerHTML = "";
 
   if (filtered.length === 0) {
@@ -382,11 +417,12 @@ function validateOrderBeforeSend(cardNumber) {
 
 async function taoDon(soThe, gioHang) {
   const payload = {
-    card_number: soThe,
+    card_number: soThe.trim().toUpperCase(),
+    payment_method: elPaymentMethod.value,
     items: gioHang.map((mon) => ({
-      product_id: mon.product_id,
+      product_id: Number(mon.product_id),
       quantity: Number(mon.quantity),
-      note: mon.note || ""
+      note: (mon.note || "").trim()
     }))
   };
 
@@ -405,7 +441,7 @@ async function taoDon(soThe, gioHang) {
     result = {};
   }
 
-  if (!response.ok) {
+  if (response.status !== 201) {
     throw new Error(
       result.error || result.message || `Không tạo được đơn (HTTP ${response.status})`
     );
@@ -456,6 +492,7 @@ function escapeHtml(text) {
 
 // Gắn sự kiện
 elSearchInput.addEventListener("input", renderMenu);
+document.getElementById("category-filter").addEventListener("change", renderMenu);
 elBtnReloadMenu.addEventListener("click", loadMenu);
 elBtnCreateOrder.addEventListener("click", handleCreateOrder);
 elBtnClearCart.addEventListener("click", () => {
