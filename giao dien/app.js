@@ -204,8 +204,7 @@ function hienThiDon(orders) {
   container.replaceChildren(...elements);
 }
 
-async function loadOrders() {
-  async function updateOrderStatus(orderId, nextStatus) {
+async function updateOrderStatus(orderId, nextStatus) {
   try {
     const response = await fetch(`/api/orders/${orderId}/status`, {
       method: "PATCH",
@@ -227,6 +226,8 @@ async function loadOrders() {
     alert(`Chưa cập nhật được trạng thái đơn #${orderId}: ${error.message}`);
   }
 }
+
+async function loadOrders() {
   try {
     const response = await fetch("/api/orders", { cache: "no-store" });
     if (!response.ok) {

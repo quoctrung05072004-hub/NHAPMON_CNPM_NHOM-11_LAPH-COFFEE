@@ -1,9 +1,16 @@
-﻿"""LAPH CAFE order API: use SQL when LAPH_DB_SERVER is provided."""
+﻿"""LAPH CAFE unified server: APIs + Cashier UI + Barista UI."""
 import os
-from flask import Flask, jsonify
+from pathlib import Path
+from flask import Flask, jsonify, redirect, render_template_string, send_from_directory
 from src.order_api import make_order_blueprint
 from src.order_service import OrderService
 from src.order_repositories import SampleProductRepository, InMemoryOrderRepository
+from src.product_api import make_products_blueprint
+from src.product_catalog import get_sample_products, make_sql_products_provider
+
+BASE_DIR = Path(__file__).resolve().parent
+CASHIER_DIR = BASE_DIR / "src" / "ui" / "cashier"
+BARISTA_DIR = BASE_DIR / "giao dien"
 
 app = Flask(__name__)
 
@@ -18,25 +25,102 @@ if db_server:
     connect = make_sql_connection_factory()
     products = SqlProductRepository(connect)
     orders = SqlOrderRepository(connect)
+    product_provider = make_sql_products_provider(connect)
     app.config["LAPH_STORAGE_MODE"] = "sqlserver"
 else:
+    demo_list = get_sample_products()
     products = SampleProductRepository({
-        1: {"name": "Cà phê sữa", "price": 28000, "available": True},
-        2: {"name": "Trà đào", "price": 35000, "available": True},
-        3: {"name": "Bánh", "price": 25000, "available": False},
+        item["product_id"]: {
+            "name": item["name"],
+            "price": item["price"],
+            "available": item["available"],
+        }
+        for item in demo_list
     })
     orders = InMemoryOrderRepository()
+    product_provider = get_sample_products
     app.config["LAPH_STORAGE_MODE"] = "demo"
 
 service = OrderService(products, orders)
 app.register_blueprint(make_order_blueprint(service))
+app.register_blueprint(make_products_blueprint(product_provider))
 
 
 @app.get("/")
 def home():
+    mode = app.config["LAPH_STORAGE_MODE"]
+    return render_template_string(
+        """<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>LAPH CAFE — Hệ thống quản lý gọi món</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:48px 16px;text-align:center}
+    .card{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:36px 28px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+    h1{margin:0 0 8px;font-size:28px;letter-spacing:.5px}
+    .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#e9f5ee;color:#1b6b3a;margin-bottom:24px}
+    .btn{display:block;padding:14px 20px;margin:12px 0;border-radius:10px;text-decoration:none;font-weight:600;font-size:16px}
+    .primary{background:#5c3a21;color:#fff}
+    .secondary{background:#efe6db;color:#3d2817}
+    .links{margin-top:20px;font-size:13px;color:#6e5a4c}
+    .links a{color:#5c3a21;margin:0 8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LAPH CAFE</h1>
+    <div class="badge">Chế độ dữ liệu: {{ mode }}</div>
+    <a class="btn primary" href="/cashier/">Mở màn hình Thu ngân</a>
+    <a class="btn secondary" href="/barista/">Mở màn hình Pha chế</a>
+    <div class="links">
+      <a href="/api/products">API Menu</a> ·
+      <a href="/api/orders">API Đơn hàng</a> ·
+      <a href="/api/health">Health</a>
+    </div>
+  </div>
+</body>
+</html>""",
+        mode=mode,
+    )
+
+
+@app.get("/api/health")
+def health():
     return jsonify({"service": "LAPH CAFE API", "storage": app.config["LAPH_STORAGE_MODE"]})
+
+
+@app.get("/cashier")
+def cashier_redirect():
+    return redirect("/cashier/")
+
+
+@app.get("/cashier/")
+def cashier_index():
+    return send_from_directory(CASHIER_DIR, "index.html")
+
+
+@app.get("/cashier/<path:filename>")
+def cashier_assets(filename):
+    return send_from_directory(CASHIER_DIR, filename)
+
+
+@app.get("/barista")
+def barista_redirect():
+    return redirect("/barista/")
+
+
+@app.get("/barista/")
+def barista_index():
+    return send_from_directory(BARISTA_DIR, "index.html")
+
+
+@app.get("/barista/<path:filename>")
+def barista_assets(filename):
+    return send_from_directory(BARISTA_DIR, filename)
 
 
 if __name__ == "__main__":
     print(f"[LAPH CAFE] Running in storage mode: {app.config['LAPH_STORAGE_MODE']}")
+    print("[LAPH CAFE] Open http://127.0.0.1:5000/")
     app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1", host="127.0.0.1", port=5000)

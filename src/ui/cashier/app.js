@@ -464,14 +464,13 @@ async function handleCreateOrder() {
   try {
     const { result, payload } = await taoDon(cardNumber, cart);
     const totalCalculated = calculateTotal();
+    const paymentLabel = { CASH: "Ti\u1ec1n m\u1eb7t", TRANSFER: "Chuy\u1ec3n kho\u1ea3n", CARD: "Th\u1ebb" }[payload.payment_method] || payload.payment_method;
+    const orderCode = result && result.order_id ? `#${result.order_id}` : "";
+    const serverTotal = result && typeof result.total_amount === "number" ? result.total_amount : totalCalculated;
     showSuccess(
-      `Tạo đơn thành công! Tổng tiền: ${formatVND(totalCalculated)}\n` +
-        `Dữ liệu đã gửi:\n${JSON.stringify(payload, null, 2)}` +
-        (result && Object.keys(result).length > 0
-          ? `\nPhản hồi API:\n${JSON.stringify(result, null, 2)}`
-          : "")
+      `T\u1ea1o \u0111\u01a1n ${orderCode} th\u00e0nh c\u00f4ng! Th\u1ebb: ${payload.card_number} \u2022 Thanh to\u00e1n: ${paymentLabel} \u2022 T\u1ed5ng ti\u1ec1n: ${formatVND(serverTotal)}`
     );
-    cart = [];
+    showReceiptModal(result, payload, totalCalculated);cart = [];
     elCardNumber.value = "";
     renderCart();
   } catch (err) {
@@ -479,6 +478,97 @@ async function handleCreateOrder() {
   } finally {
     elBtnCreateOrder.disabled = false;
   }
+}
+
+
+function ensureReceiptModal() {
+  if (document.getElementById("receipt-overlay")) return;
+  const style = document.createElement("style");
+  style.textContent = `
+    #receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+    #receipt-overlay.open{display:flex}
+    .receipt-box{background:#fff;width:100%;max-width:340px;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22);font-family:'Courier New',monospace;color:#1f1f1f}
+    .receipt-head{text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:10px}
+    .receipt-head h3{margin:0;font-size:18px;letter-spacing:1px}
+    .receipt-head p{margin:3px 0 0;font-size:12px;color:#555}
+    .receipt-meta{font-size:12px;line-height:1.6;border-bottom:1px dashed #999;padding-bottom:8px;margin-bottom:8px}
+    .receipt-table{width:100%;border-collapse:collapse;font-size:12px}
+    .receipt-table th{text-align:left;border-bottom:1px solid #ddd;padding:4px 0}
+    .receipt-table td{padding:5px 0;vertical-align:top}
+    .receipt-table .num{text-align:right;white-space:nowrap}
+    .receipt-note{font-size:11px;color:#666;font-style:italic}
+    .receipt-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px dashed #999;margin-top:8px;padding-top:8px}
+    .receipt-foot{text-align:center;font-size:11px;color:#666;margin-top:10px}
+    .receipt-actions{display:flex;gap:8px;margin-top:14px}
+    .receipt-actions button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:600;cursor:pointer;font-family:system-ui,sans-serif}
+    .btn-print{background:#5c3a21;color:#fff}
+    .btn-close{background:#eee;color:#333}
+    @media print{
+      body *{visibility:hidden}
+      #receipt-overlay,#receipt-overlay *{visibility:visible}
+      #receipt-overlay{position:static;background:none;display:block!important;padding:0}
+      .receipt-box{box-shadow:none;max-width:80mm;margin:0 auto;padding:8px}
+      .receipt-actions{display:none!important}
+    }
+  `;
+  document.head.appendChild(style);
+  const overlay = document.createElement("div");
+  overlay.id = "receipt-overlay";
+  overlay.innerHTML = `<div class="receipt-box" id="receipt-content"></div>`;
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) overlay.classList.remove("open");
+  });
+  document.body.appendChild(overlay);
+}
+
+function showReceiptModal(result, payload, fallbackTotal) {
+  ensureReceiptModal();
+  const paymentMap = { CASH: "Ti\u1ec1n m\u1eb7t", TRANSFER: "Chuy\u1ec3n kho\u1ea3n", CARD: "Th\u1ebb" };
+  const payLabel = paymentMap[payload.payment_method] || payload.payment_method || "Ti\u1ec1n m\u1eb7t";
+  const orderId = result && result.order_id ? `#${result.order_id}` : "";
+  const items = Array.isArray(result && result.items) && result.items.length > 0 ? result.items : payload.items;
+  const total = result && typeof result.total_amount === "number" ? result.total_amount : fallbackTotal;
+  const nowStr = new Date().toLocaleString("vi-VN");
+  const rowsHtml = items.map((it) => {
+    const qty = Number(it.quantity) || 1;
+    const unit = Number(it.unit_price) || 0;
+    const sub = typeof it.subtotal === "number" ? it.subtotal : unit * qty;
+    const name = escapeHtml(it.name || `M\u00f3n #${it.product_id}`);
+    const note = (it.note || "").trim();
+    return `<tr>
+      <td>${name}${note ? `<div class="receipt-note">* ${escapeHtml(note)}</div>` : ""}</td>
+      <td class="num">${qty}</td>
+      <td class="num">${formatVND(sub)}</td>
+    </tr>`;
+  }).join("");
+
+  const box = document.getElementById("receipt-content");
+  box.innerHTML = `
+    <div class="receipt-head">
+      <h3>LAPH CAFE</h3>
+      <p>H\u00d3A \u0110\u01a0N THANH TO\u00c1N</p>
+    </div>
+    <div class="receipt-meta">
+      <div><strong>\u0110\u01a1n:</strong> ${escapeHtml(orderId)} &nbsp;|&nbsp; <strong>Th\u1ebb:</strong> ${escapeHtml(payload.card_number)}</div>
+      <div><strong>Thanh to\u00e1n:</strong> ${escapeHtml(payLabel)}</div>
+      <div><strong>Th\u1eddi gian:</strong> ${escapeHtml(nowStr)}</div>
+    </div>
+    <table class="receipt-table">
+      <thead><tr><th>M\u00f3n</th><th class="num">SL</th><th class="num">Ti\u1ec1n</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="receipt-total"><span>T\u1ed4NG C\u1ed8NG</span><span>${formatVND(total)}</span></div>
+    <div class="receipt-foot">C\u1ea3m \u01a1n qu\u00fd kh\u00e1ch \u0111\u00e3 gh\u00e9 LAPH CAFE!</div>
+    <div class="receipt-actions">
+      <button type="button" class="btn-print" id="btn-print-receipt">In h\u00f3a \u0111\u01a1n</button>
+      <button type="button" class="btn-close" id="btn-close-receipt">\u0110\u00f3ng</button>
+    </div>
+  `;
+  document.getElementById("btn-print-receipt").addEventListener("click", () => window.print());
+  document.getElementById("btn-close-receipt").addEventListener("click", () => {
+    document.getElementById("receipt-overlay").classList.remove("open");
+  });
+  document.getElementById("receipt-overlay").classList.add("open");
 }
 
 function escapeHtml(text) {
