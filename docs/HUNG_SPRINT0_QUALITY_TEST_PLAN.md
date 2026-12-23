@@ -20,7 +20,7 @@ flowchart TD
 - **Giao diện web** dùng HTML, CSS và JavaScript. Mỗi vai trò có màn hình riêng. Giao diện cần cho biết nguồn dữ liệu đang dùng.
 - **Flask** đăng ký các Blueprint menu và đơn hàng trong cùng ứng dụng. API kiểm tra dữ liệu đầu vào và quyền thao tác trước khi gọi lớp nghiệp vụ.
 - **Lớp nghiệp vụ** lấy giá và trạng thái bán từ nguồn tin cậy. Mỗi dòng trong `order_items` giữ đơn giá tại thời điểm bán (`unit_price`), số lượng, ghi chú và trạng thái riêng.
-- **Thẻ khách** trong `table_cards` định danh thẻ được phát cho khách. Bảng `card_sessions` lưu lượt sử dụng và vị trí có thể thay đổi. Khách đổi chỗ vẫn giữ số thẻ.
+- **Thẻ khách** trong `table_cards` định danh thẻ được phát cho khách. Mỗi thẻ có tối đa một phiên mở trong `card_sessions`. Một phiên có thể có nhiều đơn. Khách đổi chỗ vẫn giữ số thẻ.
 - **Lớp truy cập dữ liệu** tách nguồn mẫu khỏi SQL Server. Cấu hình kết nối qua biến môi trường. Khi đã chọn SQL Server, lỗi kết nối phải được báo cho người dùng và không được tự động chuyển sang dữ liệu mẫu.
 
 ### Phạm vi kiểm chứng theo nguồn dữ liệu
@@ -44,7 +44,7 @@ Ghi nguồn của **từng API**. Nếu đơn hàng đã dùng SQL Server nhưng
 | NFR05 | Bảo mật | Kiểm tra quyền ở máy chủ, băm mật khẩu, dùng truy vấn có tham số và loại bí mật cùng tệp `.env` khỏi Git. |
 | NFR06 | Xử lý sự cố | Ngắt kết nối SQL trong môi trường thử nghiệm. API phải báo lỗi có kiểm soát, không để lộ chuỗi kết nối hoặc chi tiết ngoại lệ. |
 | NFR07 | Truy vết | Đối chiếu người thực hiện và thời điểm thay đổi thanh toán, vị trí, trạng thái món và đơn. |
-| NFR08 | Đúng nghiệp vụ | Sửa giá trong yêu cầu gửi lên và tạo nhiều dòng cùng món với ghi chú khác nhau. Máy chủ phải tính đúng tổng và giữ riêng từng ghi chú. |
+| NFR08 | Đúng nghiệp vụ | Kiểm tra trình duyệt không gửi giá và máy chủ lấy đơn giá từ cơ sở dữ liệu khi chạy SQL. Thử nhiều dòng cùng món và đối chiếu ghi chú riêng. |
 | NFR09 | Dễ bảo trì | Chạy kiểm thử nghiệp vụ độc lập với SQL Server. Đối chiếu phương thức, đường dẫn, trường dữ liệu và mã HTTP với tài liệu API. |
 | NFR10 | Phân biệt nguồn dữ liệu | Đối chiếu nhãn nguồn dữ liệu với cấu hình và kết quả đọc lại của từng API. Mọi màn hình dùng mẫu phải có nhãn demo. |
 
@@ -52,24 +52,24 @@ Ghi nguồn của **từng API**. Nếu đơn hàng đã dùng SQL Server nhưng
 
 ### Menu và tạo đơn
 
-- [ ] **TC01 – Menu.** Gọi `GET /api/products`. Yêu cầu HTTP 200, `count` bằng độ dài `products`. Mỗi món có `product_id` duy nhất, `name`, `category`, `price` nguyên không âm và `available` kiểu boolean. Riêng bộ mẫu của Hưng có 10 món, chỉ ID 3 và 9 hết hàng.
-- [ ] **TC02 – Đơn nhiều món.** Gửi `POST /api/orders` với hai món còn hàng. Với giá mẫu 28.000 và 35.000 đồng, số lượng lần lượt là 2 và 1, tổng dự kiến là 91.000 đồng kể cả khi trình duyệt gửi giá khác. Kiểm tra mã đơn và từng đơn giá đã lưu.
+- [ ] **TC01 – Menu.** Gọi `GET /api/products`. Kiểm tra HTTP 200, `count = 38`, mảng `products` có đủ ID 1–38 và 9 danh mục. Đối chiếu `product_id`, `name`, `category`, `price` và `available`. Chỉ Cold Brew Dứa (21) và Cacao Cốt Dừa (38) được đặt hết hàng trong bộ kiểm thử. Khi kết nối SQL lỗi, yêu cầu HTTP 503 và JSON báo lỗi.
+- [ ] **TC02 – Đơn B05.** Gửi `POST /api/orders` với thẻ `B05`, phương thức `CASH`, hai Cà Phê Muối (ID 1, 28.000 đồng mỗi ly, “Ít đường”) và một Hồng Trà Đào Thạch Đào (ID 32, 45.000 đồng, “Không đá”). Trình duyệt không gửi giá. Máy chủ lấy giá từ nguồn dữ liệu và tính tổng 101.000 đồng.
 - [ ] **TC03 – Ghi chú riêng.** Đặt cùng một món hai lần với ghi chú “ít đường” và “không đá”. Thêm một dòng không có ghi chú. Đọc lại từng dòng và đối chiếu với màn hình pha chế.
-- [ ] **TC04 – Số lượng sai.** Lần lượt gửi 0, số âm, `true` và chuỗi không phải số. Mỗi yêu cầu phải bị từ chối và không tạo đơn.
+- [ ] **TC04 – Mã món và số lượng.** Cả `product_id` và `quantity` phải là số nguyên dương. Thử lần lượt 0, số âm, `true`, số thập phân và chuỗi `"1"` ở từng trường. Mỗi yêu cầu phải bị từ chối và không tạo đơn.
 - [ ] **TC05 – Món không bán được.** Thử mã không tồn tại và món đã hết hàng. Máy chủ phải từ chối cả đơn kể cả khi các dòng khác hợp lệ.
 
 ### Thẻ khách và giao dịch
 
-- [ ] **TC06 – Cấp thẻ.** Cho hai lượt khách khác nhau đồng thời xin cùng một thẻ. Chỉ một lượt được cấp. Sau khi kết thúc phiên, thẻ có thể được cấp lại. Nhóm cần thống nhất quy tắc gọi thêm món trong cùng phiên.
+- [ ] **TC06 – Phiên thẻ.** Gọi thêm món bằng B05 khi đơn trước chưa xong. Hai đơn có mã riêng và cùng dùng một phiên đang mở. Thử hai yêu cầu đồng thời và kiểm tra mỗi thẻ có tối đa một phiên với `ended_at IS NULL`. Sau khi đóng phiên qua `POST /api/sessions/B05/close`, lượt khách tiếp theo phải dùng phiên mới.
 - [ ] **TC07 – Hoàn tác giao dịch.** Trên SQL Server thử nghiệm, ghi lại trạng thái ban đầu rồi gây lỗi khi ghi dòng thứ hai. Dùng kết nối khác kiểm tra `orders`, `order_items`, `order_status_history` và `card_sessions`. Không được còn dữ liệu mới của giao dịch lỗi hoặc làm thay đổi phiên cũ.
-- [ ] **TC08 – Thanh toán mô phỏng.** Thử tiền mặt và chuyển khoản giả lập. Đối chiếu phương thức và số tiền, không phát sinh giao dịch ngân hàng thật.
+- [ ] **TC08 – Thanh toán mô phỏng.** Thử lần lượt tiền mặt (`CASH`), chuyển khoản (`TRANSFER`) và thẻ (`CARD`). Đối chiếu phương thức, số tiền và kiểm tra hệ thống từ chối mã khác. Không phát sinh giao dịch ngân hàng thật.
 
 ### Pha chế, phục vụ và phân quyền
 
 - [ ] **TC09 – Hàng chờ.** Khi áp dụng quy tắc chỉ pha đơn đã thanh toán, kiểm tra đơn chưa trả tiền bị ẩn và xuất hiện đúng một lần sau khi xác nhận.
-- [ ] **TC10 – Pha chế.** Đối chiếu số thẻ, món, số lượng và ghi chú. Chuyển trạng thái một dòng và kiểm tra các dòng còn lại giữ nguyên.
-- [ ] **TC11 – Phục vụ.** Chỉ hiển thị món đã pha xong. Đổi vị trí của khách và kiểm tra số thẻ giữ nguyên.
-- [ ] **TC12 – Kết thúc đơn.** Thử hoàn tất khi còn món chưa giao. Chỉ cho hoàn tất sau khi giao đủ và lưu người giao cùng thời điểm.
+- [ ] **TC10 – Pha chế.** Đọc số thẻ, món, số lượng và ghi chú từ `GET /api/orders`. Gọi `PATCH /api/orders/<order_id>/status` để chuyển từ `CHO_PHA` sang `DANG_PHA` rồi `DA_PHA`. Đối chiếu trạng thái và ghi chú từng món.
+- [ ] **TC11 – Phục vụ.** Chỉ hiển thị món đã pha xong. Gọi `PATCH /api/sessions/B05/location` với vị trí “Bàn 3 - Tầng 1”. Kiểm tra `current_location` thay đổi và số thẻ vẫn là B05.
+- [ ] **TC12 – Giao món và hủy đơn.** Chỉ chuyển sang `DA_GIAO` sau khi giao đủ. Kiểm tra `DA_HUY` cho đơn hủy theo quy trình được nhóm duyệt. Từ chối trạng thái ngoài năm mã quy định.
 - [ ] **TC13 – Phân quyền.** Dùng tài khoản thu ngân gọi trực tiếp API quản lý và cập nhật trạng thái pha chế. Yêu cầu bị từ chối và dữ liệu giữ nguyên.
 - [ ] **TC14 – Dữ liệu lỗi.** Thử thiếu trường, JSON hỏng và ghi chú chứa ký tự đặc biệt. Kiểm tra phản hồi lỗi, truy vấn có tham số và cách hiển thị ghi chú dưới dạng văn bản.
 - [ ] **TC15 – Giao diện.** Thử quy trình từ chọn món đến giao món ở 375 px và 1366 px. Ghi nhận nút bị che hoặc nội dung tràn ngang nếu có.
