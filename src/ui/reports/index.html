@@ -1,26 +1,31 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo - LAPH CAFE</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{font-family:system-ui,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:20px}.w{max-width:1040px;margin:0 auto}
+body{font-family:system-ui,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:16px}.w{max-width:1040px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 a,button{padding:7px 12px;border-radius:8px;border:0;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px}.p{background:#5c3a21;color:#fff}.s{background:#efe6db;color:#3d2817}
-input[type=date]{padding:6px;border:1px solid #d6ccc2;border-radius:6px}.ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
+input[type=date]{padding:6px;border:1px solid #d6ccc2;border-radius:6px}.ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
 .k,.pn{background:#fff;border-radius:12px;padding:15px;box-shadow:0 3px 12px rgba(0,0,0,.06);margin-bottom:14px;overflow-x:auto}.v{font-size:20px;font-weight:700;margin-top:4px}.l{font-size:12px;color:#6e5a4c}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #eee4da;text-align:left}th{color:#6e5a4c}
-.t2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}</style></head><body><div class="w">
-<header><h2>Báo cáo &amp; Đối soát ca (US14–US15)</h2><div><input type="date" id="dt"> <button class="p" onclick="ld()">Lọc</button> <button class="s" onclick="document.getElementById('dt').value='';ld()">Tất cả</button> <a class="s" href="/">Trang chủ</a></div></header>
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #eee4da;text-align:left;white-space:nowrap}th{color:#6e5a4c}
+.t2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}</style></head><body><div class="w">
+<header><h2>Báo cáo &amp; Đối soát ca (US14–US15)</h2><div class="nav"><input type="date" id="dt"><button class="p" onclick="ld()">Lọc</button><button class="s" onclick="document.getElementById('dt').value='';ld()">Tất cả</button><a class="s" href="/">Trang chủ</a></div></header>
 <div class="ks"><div class="k"><div class="l">Đơn hợp lệ</div><div class="v" id="k1">0</div></div><div class="k"><div class="l">Doanh thu</div><div class="v" id="k2">0 đ</div></div><div class="k"><div class="l">TB / đơn</div><div class="v" id="k3">0 đ</div></div><div class="k"><div class="l">Đơn hủy</div><div class="v" id="k4">0</div></div><div class="k"><div class="l">Lợi nhuận (<input id="cg" type="number" value="35" min="0" max="100" style="width:42px" oninput="pf()">% giá vốn)</div><div class="v" id="k5">0 đ</div></div></div>
 <div class="t2"><div class="pn"><h3>Thanh toán</h3><table><thead><tr><th>Loại</th><th>Số đơn</th><th>Tiền</th></tr></thead><tbody id="tm"></tbody></table></div><div class="pn"><h3>Theo ca làm việc</h3><table><thead><tr><th>Ca</th><th>Số đơn</th><th>Doanh thu</th></tr></thead><tbody id="ts"></tbody></table></div></div>
 <div class="pn"><h3>Top 10 món bán chạy</h3><table><thead><tr><th>Món</th><th>SL</th><th>Doanh thu</th></tr></thead><tbody id="tt"></tbody></table></div>
-<div class="pn"><h3>Giao dịch gần nhất</h3><table><thead><tr><th>Mã</th><th>Thẻ</th><th>Thời gian</th><th>TT</th><th>Trạng thái</th><th>Tiền</th></tr></thead><tbody id="tx"></tbody></table></div></div><script>
-let rv=0;function mn(v){return Number(v||0).toLocaleString("vi-VN")+" đ"}
+<div class="pn"><h3>Giao dịch gần nhất</h3><table><thead><tr><th>Mã</th><th>Thẻ</th><th>Thời gian</th><th>Thanh toán</th><th>Trạng thái</th><th>Tiền</th></tr></thead><tbody id="tx"></tbody></table></div></div><script>
+let rv=0;
+const ST={CHO_PHA:"Chờ pha",DANG_PHA:"Đang pha",DA_PHA:"Đã pha",DA_GIAO:"Đã giao",DA_HUY:"Đã hủy"};
+const PM={CASH:"Tiền mặt",TRANSFER:"Chuyển khoản",CARD:"Thẻ"};
+function esc(t){return String(t??"").replace(/[&<>"']/g,ch=>"&#"+ch.charCodeAt(0)+";")}
+function mn(v){return Number(v||0).toLocaleString("vi-VN")+" đ"}
 function pf(){const p=Math.min(100,Math.max(0,Number(document.getElementById("cg").value||0)));document.getElementById("k5").textContent=mn(Math.round(rv-rv*p/100))}
 function sh(s){const m=String(s||"").match(/(\d{2}):\d{2}:\d{2}/),h=m?+m[1]:0;return h>=6&&h<12?"Ca sáng (06-12h)":h>=12&&h<18?"Ca chiều (12-18h)":"Ca tối (18-24h)"}
 async function ld(){const dt=document.getElementById("dt").value;const r=await fetch(dt?"/api/reports/summary?date="+encodeURIComponent(dt):"/api/reports/summary");const d=await r.json();if(!r.ok)return alert(d.error||"Lỗi");
 rv=+d.total_revenue||0;k1.textContent=d.order_count||0;k2.textContent=mn(rv);k3.textContent=mn(d.avg_order_value);k4.textContent=d.cancelled_count||0;pf();
-const mn2={CASH:"Tiền mặt",TRANSFER:"Chuyển khoản",CARD:"Thẻ"},bm=d.by_method||{};
-tm.innerHTML=["CASH","TRANSFER","CARD"].map(k=>`<tr><td>${mn2[k]}</td><td>${(bm[k]||{}).count||0}</td><td>${mn((bm[k]||{}).amount)}</td></tr>`).join("");
+const bm=d.by_method||{};
+tm.innerHTML=["CASH","TRANSFER","CARD"].map(k=>`<tr><td>${PM[k]}</td><td>${(bm[k]||{}).count||0}</td><td>${mn((bm[k]||{}).amount)}</td></tr>`).join("");
 const txs=d.transactions||[],sf={"Ca sáng (06-12h)":{c:0,a:0},"Ca chiều (12-18h)":{c:0,a:0},"Ca tối (18-24h)":{c:0,a:0}};
 txs.forEach(t=>{if(t.status!=="DA_HUY"){const k=sh(t.created_at);sf[k].c++;sf[k].a+=+t.total_amount||0}});
 ts.innerHTML=Object.entries(sf).map(([k,v])=>`<tr><td>${k}</td><td>${v.c}</td><td>${mn(v.a)}</td></tr>`).join("");
-tt.innerHTML=(d.top_products||[]).map(p=>`<tr><td>${p.name}</td><td>${p.quantity}</td><td>${mn(p.revenue)}</td></tr>`).join("")||'<tr><td colspan="3">Trống</td></tr>';
-tx.innerHTML=txs.map(t=>`<tr><td>#${t.order_id}</td><td>${t.card_number}</td><td>${t.created_at}</td><td>${t.payment_method}</td><td>${t.status}</td><td>${mn(t.total_amount)}</td></tr>`).join("")||'<tr><td colspan="6">Trống</td></tr>'}
+tt.innerHTML=(d.top_products||[]).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.quantity}</td><td>${mn(p.revenue)}</td></tr>`).join("")||'<tr><td colspan="3">Trống</td></tr>';
+tx.innerHTML=txs.map(t=>`<tr><td>#${t.order_id}</td><td>${esc(t.card_number)}</td><td>${esc(t.created_at)}</td><td>${esc(PM[t.payment_method]||t.payment_method)}</td><td>${esc(ST[t.status]||t.status)}</td><td>${mn(t.total_amount)}</td></tr>`).join("")||'<tr><td colspan="6">Trống</td></tr>'}
 ld();</script></body></html>

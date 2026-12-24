@@ -44,7 +44,7 @@ else:
         for item in demo_list
     })
     orders = InMemoryOrderRepository()
-    product_provider = get_sample_products
+    product_provider = lambda: [dict(item) for item in demo_list]
     app.config["LAPH_STORAGE_MODE"] = "demo"
 
 service = OrderService(products, orders)
@@ -64,13 +64,6 @@ else:
                 active.append(row)
         active.sort(key=lambda r: (0 if r.get("status")=="DA_PHA" else 1 if r.get("status")=="DANG_PHA" else 2, r.get("order_id", 0)))
         return jsonify({"orders": active}), 200
-        # skip old
-        out = []
-        for o in active:
-            x = dict(o)
-            x.setdefault("session_closed", False)
-            out.append(x)
-        return jsonify({"orders": out}), 200
 
     @app.get("/api/reports/summary")
     def demo_reports_summary():
@@ -114,6 +107,11 @@ else:
                     it["price"] = d["price"]
                 if "available" in d and isinstance(d["available"], bool):
                     it["available"] = d["available"]
+                products.products[product_id] = {
+                    "name": it["name"],
+                    "price": it["price"],
+                    "available": it["available"],
+                }
                 return jsonify(it), 200
         return jsonify({"error": "Product not found"}), 404
 
@@ -129,6 +127,11 @@ else:
         new_id = max((it["product_id"] for it in demo_list), default=0) + 1
         item = {"product_id": new_id, "name": name, "category": cat, "price": price, "available": bool(d.get("available", True))}
         demo_list.append(item)
+        products.products[new_id] = {
+            "name": item["name"],
+            "price": item["price"],
+            "available": item["available"],
+        }
         return jsonify(item), 201
 
     @app.post("/api/orders/<int:order_id>/cancel")

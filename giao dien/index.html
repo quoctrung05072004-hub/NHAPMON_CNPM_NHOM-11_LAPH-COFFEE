@@ -25,7 +25,7 @@
 
     body {
       margin: 0;
-      padding: 24px;
+      padding: 24px 24px 76px;
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--ink);
@@ -110,7 +110,7 @@
 
     .orders-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
       gap: 16px;
     }
 
@@ -256,7 +256,7 @@
 
 @media (max-width: 480px) {
   body {
-    padding: 12px;
+    padding: 12px 12px 76px;
   }
 
   .orders-grid {

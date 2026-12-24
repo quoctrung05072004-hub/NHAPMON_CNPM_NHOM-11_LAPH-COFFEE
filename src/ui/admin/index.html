@@ -1,13 +1,14 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Quản lý Menu - LAPH CAFE</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{font-family:system-ui,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:20px}.w{max-width:1000px;margin:0 auto}
+body{font-family:system-ui,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:16px}.w{max-width:1000px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-a,button{padding:6px 11px;border-radius:8px;border:0;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px}.p{background:#5c3a21;color:#fff}.s{background:#efe6db;color:#3d2817}.on{background:#dcfce7;color:#166534}.off{background:#fee2e2;color:#991b1b}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+a,button{padding:6px 11px;border-radius:8px;border:0;text-decoration:none;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}.p{background:#5c3a21;color:#fff}.s{background:#efe6db;color:#3d2817}.on{background:#dcfce7;color:#166534}.off{background:#fee2e2;color:#991b1b}
 .pn{background:#fff;border-radius:12px;padding:14px;box-shadow:0 3px 12px rgba(0,0,0,.06);overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #eee4da;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid #eee4da;text-align:left}.nw{white-space:nowrap}
 #q{width:100%;max-width:340px;padding:8px 11px;border:1px solid #d6ccc2;border-radius:8px;margin-bottom:12px}
 #f input:not([type=checkbox]),#f select{padding:8px;border:1px solid #d6ccc2;border-radius:8px}
 #m{display:none;padding:9px 12px;border-radius:8px;margin-bottom:10px}.m1{background:#dcfce7;color:#166534}.m0{background:#fee2e2;color:#991b1b}</style></head><body><div class="w">
-<header><h2>Quản lý Menu &amp; Hết hàng (US12)</h2><div><button class="p" onclick="ld()">Tải lại</button> <a class="s" href="/">Trang chủ</a> <a class="s" href="/cashier/">Thu ngân</a></div></header>
+<header><h2>Quản lý Menu &amp; Hết hàng (US12)</h2><div class="nav"><button class="p" onclick="ld()">Tải lại</button><a class="s" href="/">Trang chủ</a><a class="s" href="/cashier/">Thu ngân</a></div></header>
 <div id="m"></div>
 <form id="f" class="pn" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:end" onsubmit="add(event)">
 <label>Tên món<br><input id="n" required maxlength="100"></label>
@@ -20,7 +21,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;borde
 let it=[];function msg(t,e){const x=document.getElementById("m");x.textContent=t;x.className=e?"m0":"m1";x.style.display="block"}
 async function ld(){const r=await fetch("/api/products"),d=await r.json();it=Array.isArray(d)?d:(d.products||[]);rn()}
 function rn(){const q=document.getElementById("q").value.trim().toLowerCase();const l=q?it.filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q)):it;
-tb.innerHTML=l.map(p=>`<tr><td>${p.product_id}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.category||"-")}</td><td><input id="p-${p.product_id}" type="number" min="0" step="1000" value="${p.price}" style="width:95px;padding:5px"> <button class="s" onclick="sp(${p.product_id})">Lưu</button></td><td><button class="${p.available?'on':'off'}" onclick="tg(${p.product_id},${!p.available})">${p.available?'Còn hàng':'Hết hàng'}</button></td></tr>`).join("")}
+tb.innerHTML=l.map(p=>`<tr><td>${p.product_id}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.category||"-")}</td><td class="nw"><input id="p-${p.product_id}" type="number" min="0" step="1000" value="${p.price}" style="width:95px;padding:5px"> <button class="s" onclick="sp(${p.product_id})">Lưu</button></td><td class="nw"><button class="${p.available?'on':'off'}" onclick="tg(${p.product_id},${!p.available})">${p.available?'Còn hàng':'Hết hàng'}</button></td></tr>`).join("")}
 async function sp(id){const price=parseInt(document.getElementById("p-"+id).value,10);if(isNaN(price)||price<0)return msg("Giá sai",1);const r=await fetch("/api/products/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({price})});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã lưu giá #"+id);ld()}
 async function tg(id,a){const r=await fetch("/api/products/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({available:a})});const d=await r.json();if(!r.ok)return msg(d.error||"Lỗi",1);msg("Đã cập nhật món #"+id);ld()}
 function esc(t){return String(t).replace(/[&<>"']/g,ch=>"&#"+ch.charCodeAt(0)+";")}

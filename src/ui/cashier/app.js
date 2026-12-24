@@ -496,7 +496,7 @@ function ensureReceiptModal() {
   style.textContent = `
     #receipt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
     #receipt-overlay.open{display:flex}
-    .receipt-box{background:#fff;width:100%;max-width:340px;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22);font-family:'Courier New',monospace;color:#1f1f1f}
+    .receipt-box{background:#fff;width:100%;max-width:340px;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22);font-family:Consolas,'Courier New',monospace;color:#1f1f1f}
     .receipt-head{text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:10px}
     .receipt-head h3{margin:0;font-size:18px;letter-spacing:1px}
     .receipt-head p{margin:3px 0 0;font-size:12px;color:#555}
