@@ -43,8 +43,8 @@ const SAMPLE_ORDERS = [
     ]
   }
 ];
-
-
+let allOrders = [];
+let isLoadingOrders = false;
 function parseTimestamp(dateStr) {
   if (!dateStr) return 0;
   const normalized = String(dateStr).replace(" ", "T");
@@ -184,18 +184,24 @@ function setSourceBanner(isSample, reason = "") {
   }
 }
 
-function hienThiDon(orders) {
+function hienThiDon(orders = allOrders) {
   const container = document.getElementById("don-cho");
   if (!container) return;
 
+  const statusFilter = document.getElementById("status-filter")?.value || "all";
   const direction = document.getElementById("sort-order")?.value || "desc";
-  const sorted = sortOrdersByCreatedAt(orders, direction);
+
+  const filtered = statusFilter === "all"
+    ? orders
+    : orders.filter(order => order.status === statusFilter);
+
+  const sorted = sortOrdersByCreatedAt(filtered, direction);
 
   if (sorted.length === 0) {
     container.innerHTML = "";
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "Hiện chưa có đơn nào trong danh sách.";
+    empty.textContent = "Không có đơn hàng ở trạng thái này.";
     container.appendChild(empty);
     return;
   }
@@ -228,26 +234,40 @@ async function updateOrderStatus(orderId, nextStatus) {
 }
 
 async function loadOrders() {
+  if (isLoadingOrders) return;
+  isLoadingOrders = true;
+
   try {
     const response = await fetch("/api/orders", { cache: "no-store" });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
+
     const payload = await response.json();
     const orders = Array.isArray(payload) ? payload : payload?.orders;
+
     if (!Array.isArray(orders)) {
-      throw new Error(" JSON đơn hàng không hợp lệ ");
+      throw new Error("JSON đơn hàng không hợp lệ");
     }
+
+    allOrders = orders;
     setSourceBanner(false);
-    hienThiDon(orders);
+    hienThiDon();
   } catch (error) {
+    allOrders = SAMPLE_ORDERS;
     setSourceBanner(true, "chưa có API hoặc đang chạy độc lập");
-    hienThiDon(SAMPLE_ORDERS);
+    hienThiDon();
+  } finally {
+    isLoadingOrders = false;
   }
 }
 
+document.getElementById("status-filter")?.addEventListener("change", () => {
+  hienThiDon();
+});
+
 document.getElementById("sort-order")?.addEventListener("change", () => {
-  loadOrders();
+  hienThiDon();
 });
 
 document.getElementById("refresh-btn")?.addEventListener("click", () => {
@@ -255,3 +275,7 @@ document.getElementById("refresh-btn")?.addEventListener("click", () => {
 });
 
 loadOrders();
+
+setInterval(() => {
+  loadOrders();
+}, 10000);
