@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập | LAPH CAFE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <header>
+      <h1>LAPH CAFE</h1>
+      <p>Đăng nhập ca làm việc</p>
+    </header>
+
+    <form id="login-form">
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" autocomplete="username" required>
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <p id="error" role="alert" hidden></p>
+      <button id="submit" type="submit">Đăng nhập</button>
+    </form>
+
+    <section class="demo">
+      <h2>Tài khoản demo (mô phỏng, chưa phải xác thực thật)</h2>
+      <table>
+        <tr><th>Vai trò</th><th>Tên đăng nhập</th><th>Mật khẩu</th></tr>
+        <tr><td>Thu ngân</td><td>thungan</td><td>123456</td></tr>
+        <tr><td>Pha chế</td><td>phache</td><td>123456</td></tr>
+        <tr><td>Phục vụ</td><td>phucvu</td><td>123456</td></tr>
+        <tr><td>Quản lý</td><td>quanly</td><td>123456</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // [đường dẫn khi chạy Flask, đường dẫn khi mở file trực tiếp]
+    const PAGES = {
+      thungan: ["/cashier/", "../cashier/index.html"],
+      phache: ["/barista/", "../../../giao%20dien/index.html"],
+      phucvu: ["/service/", "../service/index.html"],
+      quanly: ["/admin/", "../admin/index.html"]
+    };
+    const WRONG = "Sai tên đăng nhập hoặc mật khẩu. Hãy kiểm tra lại.";
+
+    const form = document.getElementById("login-form");
+    const errorBox = document.getElementById("error");
+    const button = document.getElementById("submit");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function goTo(role) {
+      location.href = PAGES[role][location.protocol === "file:" ? 1 : 0];
+    }
+
+    function demoLogin(username, password) {
+      if (Object.hasOwn(PAGES, username) && password === "123456") goTo(username);
+      else showError(WRONG);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.hidden = true;
+      button.disabled = true;
+      const username = document.getElementById("username").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        if (response.status === 404 || response.status === 405) {
+          demoLogin(username, password); // backend chưa có đăng nhập
+        } else if (response.status === 401) {
+          showError(WRONG);
+        } else if (response.ok) {
+          // Giả định backend trả { role: "thungan" | "phache" | "phucvu" | "quanly" }
+          const data = await response.json();
+          if (Object.hasOwn(PAGES, data.role)) goTo(data.role);
+          else showError("Máy chủ trả về vai trò không hợp lệ.");
+        } else {
+          showError("Máy chủ đang lỗi. Hãy thử lại sau.");
+        }
+      } catch (_err) {
+        if (location.protocol === "file:") demoLogin(username, password);
+        else showError("Không kết nối được máy chủ. Hãy kiểm tra Flask đang chạy.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
