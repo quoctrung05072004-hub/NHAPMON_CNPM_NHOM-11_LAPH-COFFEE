@@ -2,7 +2,7 @@
 
 **Lê Viết Hưng · Sprint 0 · LAPH11-22 · [Issue #15](https://github.com/quoctrung05072004-hub/NHAPMON_CNPM_NHOM-11_LAPH-COFFEE/issues/15)**
 
-Tài liệu này đề xuất cách kiểm thử các luồng trong [Product Backlog](PRODUCT_BACKLOG.md) dựa trên [kiến trúc chung](ARCHITECTURE.md). Nhóm cần duyệt các tiêu chí trước khi áp dụng. Các ô kiểm thử dưới đây để trống cho đến khi có minh chứng trên đúng phiên bản và môi trường.
+Tài liệu này đề xuất cách kiểm thử các luồng trong [Product Backlog](PRODUCT_BACKLOG.md) dựa trên [kiến trúc chung](ARCHITECTURE.md). Mục 3 giữ các tiêu chí ban đầu. [Mục 6](#6-kết-quả-sprint-2) ghi kết quả theo từng phần đã chạy và nêu rõ phần còn thiếu.
 
 ## 1. Kiến trúc đề xuất cho bản demo trên một máy tính
 
@@ -91,3 +91,39 @@ Ghi nguồn của **từng API**. Nếu đơn hàng đã dùng SQL Server nhưng
 - [ ] Xác nhận tài khoản GitHub, quyền truy cập Jira và các quyết định còn mở với nhóm.
 - [ ] Khi chạy từng ca, lưu mã ca, mã commit, môi trường, nguồn dữ liệu, thao tác, kết quả mong đợi, kết quả thực tế và liên kết tới log hoặc ảnh.
 - [ ] Chỉ đánh dấu đạt cho ca đã chạy đúng môi trường. Các ca cần SQL Server thật phải có minh chứng truy vấn và trạng thái dữ liệu trước, sau giao dịch.
+
+## 6. Kết quả Sprint 2
+
+**24/12/2026 · Lê Viết Hưng ·** [mã ứng dụng 73e6665](https://github.com/quoctrung05072004-hub/NHAPMON_CNPM_NHOM-11_LAPH-COFFEE/commit/73e6665) · [bộ test bf2a707](https://github.com/quoctrung05072004-hub/NHAPMON_CNPM_NHOM-11_LAPH-COFFEE/commit/bf2a707)
+
+Flask chạy với menu mẫu và kho đơn trong bộ nhớ. Các ca lỗi kho dùng đối tượng giả lập. Xem [báo cáo và lệnh chạy lại](HUNG_SPRINT2_BAO_CAO_KIEM_THU.md) cùng [test API đơn](../test/test_order_api_endpoints.py) và [test menu](../test/test_product_api.py).
+
+**PASS** chỉ áp dụng cho phần đã đối chiếu trong cột kết quả. **FAIL** gồm cả lỗi tái hiện bằng `--runxfail`. **CHƯA CHẠY** không được tính đạt. Một dòng TC có thể bao gồm nhiều bài pytest.
+
+| Ca | Kết quả thực tế | Giới hạn hoặc việc còn lại |
+|---|---|---|
+| TC01 · US02 | **PASS** menu mẫu trả 200, đủ 38 ID và 9 danh mục. Chỉ món 21 và 38 hết hàng. Lỗi kết nối, truy vấn và đọc dữ liệu giả lập đều trả 503 JSON. | Chưa ngắt kết nối SQL Server thật. |
+| TC02 | **PASS** B05, CASH, hai món ID 1 và một món ID 32. POST không gửi giá, trả 201 và tổng 101.000 đồng. GET đọc lại đúng đơn. | Giá lấy từ menu mẫu. |
+| TC03 | **PASS** API giữ ba ghi chú riêng cho cùng ID 1. Mã Pha chế hiển thị “ít đường”, “không đá”, “Không có” trên DOM mô phỏng. | Chưa kiểm tra trực quan trên trình duyệt. |
+| TC04 | **PASS** cả 10 tổ hợp của hai trường với 0, −1, true, 1.5 và chuỗi “1” đều trả 400. Hàng chờ vẫn rỗng. | Đã thử cả dòng thứ hai sau một dòng đúng. |
+| TC05 · US02 | **PASS** món 21, 38 và mã lạ 999 làm cả đơn bị từ chối với 400. | Nguồn mẫu. |
+| TC06 | **PASS** hai đơn B05 có mã riêng và cùng đọc được vị trí. Sau khi đóng, đơn mới không kế thừa vị trí. | **CHƯA CHẠY** đồng thời, kiểm tra ID phiên và `ended_at` trên SQL Server. |
+| TC07 | **CHƯA CHẠY** giao dịch trên SQL Server thật. | Test giả lập có gọi rollback. Chưa kiểm chứng dữ liệu qua kết nối độc lập. |
+| TC08 | **PASS** CASH, TRANSFER và CARD đều trả đúng phương thức và 101.000 đồng. OTHER trả 400. | Chỉ thanh toán mô phỏng. |
+| TC09 | **CHƯA CHẠY** lọc theo trạng thái thanh toán. | GET hiện chỉ được kiểm tra theo trạng thái pha chế và giới hạn 100 đơn. |
+| TC10 | **PASS** `CHO_PHA → DANG_PHA → DA_PHA` cập nhật từng dòng, giữ ghi chú, loại đúng đơn đã pha khỏi hàng chờ. | Đã kiểm tra hai nút bằng JavaScript với DOM mô phỏng. |
+| TC11 · US10 | **PASS** đổi thành “Bàn 3 - Tầng 1”, vẫn là B05, B07 không đổi. Trang `/service/` đã trả 200. **FAIL** khi tải danh sách vì `/api/service/orders` trả 404 ở chế độ demo. | Chưa kiểm tra bộ lọc món đã pha trên trang Phục vụ. Kho demo không lưu người và thời điểm đổi chỗ. |
+| TC12 · US11 | **PASS** mã lạ trả 400 và giữ nguyên đơn. Đơn chuyển sang `DA_HUY` rời hàng chờ. **FAIL** chuyển thẳng `CHO_PHA → DA_GIAO` vẫn nhận 200. | Chưa kiểm tra quy trình duyệt hủy hoặc hoàn tiền. |
+| TC13 | **CHƯA CHẠY** phân quyền với tài khoản thu ngân. | Cần cấu hình xác thực và tài khoản thử. |
+| TC14 | **PASS** thiếu trường và JSON hỏng trả 400, sai kiểu nội dung trả 415. Đọc lại đúng ghi chú có ký tự đặc biệt. **FAIL** cả hai PATCH nhận `["x"]` đều trả 500 HTML trong ứng dụng demo. | Chưa đối chiếu ghi chú trên SQL Server thật và trình duyệt. |
+| TC15 | **CHƯA CHẠY** bố cục 375 px và 1366 px. | DOM mô phỏng không đo được kích thước hiển thị. |
+
+### Ca bổ sung cho US10 và US11
+
+| Tình huống | Mong đợi và kết quả |
+|---|---|
+| US10 · Vị trí tùy chọn | **PASS** tạo đơn không cần vị trí. PATCH nhận 255 ký tự, từ chối 256 ký tự, chuỗi trắng, số và null với 400, giữ nguyên vị trí cũ. |
+| US11 · Đóng sau giao | **PASS** sau khi giao hai dòng, POST đóng B05 trả 200 và `closed=true`. Vị trí B07 được giữ nguyên. |
+| US11 · Đóng sớm | **FAIL** trong demo, B07 vẫn `CHO_PHA` nhưng POST đóng phiên trả 200, xóa vị trí và để đơn trong hàng chờ. Đây là kiểm tra bổ sung ngoài pytest. |
+| US10, US11 · Không tìm thấy phiên | **PASS** ở lớp HTTP khi mô phỏng kho trả `None`, cả hai thao tác trả 404 JSON. Kho demo không kiểm tra phiên mở và vẫn trả 200 cho thẻ chưa sử dụng. |
+| Cả năm API · Lỗi kho | **PASS** khi mô phỏng ngoại lệ, cả năm API trả 503 JSON và không đưa nội dung ngoại lệ vào phản hồi. |
