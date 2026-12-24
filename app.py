@@ -55,7 +55,16 @@ if connect is not None:
 else:
     @app.get("/api/service/orders")
     def demo_service_orders():
-        active = [o for o in orders.list_orders() if o.get("status") in ("CHO_PHA", "DANG_PHA", "DA_PHA")]
+        active = []
+        for o in orders.orders:
+            if o.get("status") in ("CHO_PHA", "DANG_PHA", "DA_PHA"):
+                row = dict(o)
+                row["current_location"] = orders.locations.get(row.get("card_number"), "")
+                row["session_closed"] = False
+                active.append(row)
+        active.sort(key=lambda r: (0 if r.get("status")=="DA_PHA" else 1 if r.get("status")=="DANG_PHA" else 2, r.get("order_id", 0)))
+        return jsonify({"orders": active}), 200
+        # skip old
         out = []
         for o in active:
             x = dict(o)
@@ -65,7 +74,7 @@ else:
 
     @app.get("/api/reports/summary")
     def demo_reports_summary():
-        all_o = orders.list_orders()
+        all_o = [dict(o, current_location=orders.locations.get(o.get("card_number"), "")) for o in reversed(orders.orders)]
         valid = [o for o in all_o if o.get("status") != "DA_HUY"]
         cancelled = [o for o in all_o if o.get("status") == "DA_HUY"]
         rev = sum(int(o.get("total_amount", 0)) for o in valid)

@@ -462,7 +462,16 @@ async function handleCreateOrder() {
 
   elBtnCreateOrder.disabled = true;
   try {
+    const orderTypeEl = document.getElementById("order-type");
+    const isTakeaway = orderTypeEl && orderTypeEl.value === "TAKEAWAY";
     const { result, payload } = await taoDon(cardNumber, cart);
+    if (isTakeaway) {
+      await fetch("/api/sessions/" + encodeURIComponent(payload.card_number) + "/location", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ location: "Mang đi" })
+      }).catch(() => {});
+      payload.order_type_label = "Mang đi";
+    } else { payload.order_type_label = "Tại quán"; }
     const totalCalculated = calculateTotal();
     const paymentLabel = { CASH: "Ti\u1ec1n m\u1eb7t", TRANSFER: "Chuy\u1ec3n kho\u1ea3n", CARD: "Th\u1ebb" }[payload.payment_method] || payload.payment_method;
     const orderCode = result && result.order_id ? `#${result.order_id}` : "";
@@ -550,7 +559,7 @@ function showReceiptModal(result, payload, fallbackTotal) {
     </div>
     <div class="receipt-meta">
       <div><strong>\u0110\u01a1n:</strong> ${escapeHtml(orderId)} &nbsp;|&nbsp; <strong>Th\u1ebb:</strong> ${escapeHtml(payload.card_number)}</div>
-      <div><strong>Thanh to\u00e1n:</strong> ${escapeHtml(payLabel)}</div>
+      <div><strong>Thanh to\u00e1n:</strong> ${escapeHtml(payLabel)} &nbsp;|&nbsp; <strong>H\u00ecnh th\u1ee9c:</strong> ${escapeHtml(payload.order_type_label || "T\u1ea1i qu\u00e1n")}</div>
       <div><strong>Th\u1eddi gian:</strong> ${escapeHtml(nowStr)}</div>
     </div>
     <table class="receipt-table">
