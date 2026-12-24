@@ -14,6 +14,7 @@ BARISTA_DIR = BASE_DIR / "giao dien"
 SERVICE_DIR = BASE_DIR / "src" / "ui" / "service"
 REPORTS_DIR = BASE_DIR / "src" / "ui" / "reports"
 ADMIN_DIR = BASE_DIR / "src" / "ui" / "admin"
+LOGIN_DIR = BASE_DIR / "src" / "ui" / "login"
 
 app = Flask(__name__)
 
@@ -80,6 +81,10 @@ def home():
     <div class="badge">Chế độ dữ liệu: {{ mode }}</div>
     <a class="btn primary" href="/cashier/">Mở màn hình Thu ngân</a>
     <a class="btn secondary" href="/barista/">Mở màn hình Pha chế</a>
+    <a class="btn secondary" href="/service/">Mở màn hình Phục vụ (giao nước &amp; vị trí)</a>
+    <a class="btn secondary" href="/reports/">Báo cáo Doanh thu &amp; Đối soát ca</a>
+    <a class="btn secondary" href="/admin/">Quản lý Menu &amp; Thêm món</a>
+    <a class="btn secondary" href="/login/">Đăng nhập demo (US01)</a>
     <div class="links">
       <a href="/api/products">API Menu</a> ·
       <a href="/api/orders">API Đơn hàng</a> ·
@@ -139,6 +144,13 @@ def reports_index(): return send_from_directory(REPORTS_DIR, "index.html")
 def admin_redirect(): return redirect("/admin/")
 @app.get("/admin/")
 def admin_index(): return send_from_directory(ADMIN_DIR, "index.html")
+
+@app.get("/login")
+def login_redirect(): return redirect("/login/")
+@app.get("/login/")
+def login_index(): return send_from_directory(LOGIN_DIR, "index.html")
+@app.get("/login/<path:filename>")
+def login_assets(filename): return send_from_directory(LOGIN_DIR, filename)
 
 
 if __name__ == "__main__":
