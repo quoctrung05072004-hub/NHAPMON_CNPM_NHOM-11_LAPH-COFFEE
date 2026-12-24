@@ -3,7 +3,7 @@ import csv
 
 def doc_menu_tu_csv(duong_dan="menu_mau.csv"):
     menu = {}
-    with open(duong_dan, mode="r", encoding="utf-8") as f:
+    with open(duong_dan, mode="r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for row in reader:
             ma = int(row["product_id"])
