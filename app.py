@@ -157,4 +157,4 @@ def login_assets(filename): return send_from_directory(LOGIN_DIR, filename)
 if __name__ == "__main__":
     print(f"[LAPH CAFE] Running in storage mode: {app.config['LAPH_STORAGE_MODE']}")
     print("[LAPH CAFE] Open http://127.0.0.1:5000/")
-    app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1", host="127.0.0.1", port=5000)
+    app.run(debug=os.getenv("FLASK_DEBUG", "0") == "1", host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5000")))
