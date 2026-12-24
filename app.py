@@ -52,6 +52,83 @@ app.register_blueprint(make_order_blueprint(service))
 app.register_blueprint(make_products_blueprint(product_provider))
 if connect is not None:
     app.register_blueprint(make_extra_blueprint(connect))
+else:
+    @app.get("/api/service/orders")
+    def demo_service_orders():
+        active = [o for o in orders.list_orders() if o.get("status") in ("CHO_PHA", "DANG_PHA", "DA_PHA")]
+        out = []
+        for o in active:
+            x = dict(o)
+            x.setdefault("session_closed", False)
+            out.append(x)
+        return jsonify({"orders": out}), 200
+
+    @app.get("/api/reports/summary")
+    def demo_reports_summary():
+        all_o = orders.list_orders()
+        valid = [o for o in all_o if o.get("status") != "DA_HUY"]
+        cancelled = [o for o in all_o if o.get("status") == "DA_HUY"]
+        rev = sum(int(o.get("total_amount", 0)) for o in valid)
+        bm = {"CASH": {"count": 0, "amount": 0}, "TRANSFER": {"count": 0, "amount": 0}, "CARD": {"count": 0, "amount": 0}}
+        top = {}
+        for o in valid:
+            m = str(o.get("payment_method", "CASH")).upper()
+            bm.setdefault(m, {"count": 0, "amount": 0})
+            bm[m]["count"] += 1
+            bm[m]["amount"] += int(o.get("total_amount", 0))
+            for it in o.get("items", []):
+                nm = it.get("name", "?")
+                q = int(it.get("quantity", 0))
+                pr = int(it.get("unit_price", 0)) * q
+                cur = top.setdefault(nm, {"name": nm, "quantity": 0, "revenue": 0})
+                cur["quantity"] += q
+                cur["revenue"] += pr
+        top_list = sorted(top.values(), key=lambda i: (-i["quantity"], -i["revenue"]))[:10]
+        return jsonify({
+            "date": "DEMO",
+            "order_count": len(valid),
+            "cancelled_count": len(cancelled),
+            "total_revenue": rev,
+            "avg_order_value": (rev // len(valid)) if valid else 0,
+            "by_method": bm,
+            "top_products": top_list,
+            "transactions": all_o,
+        }), 200
+
+    @app.patch("/api/products/<int:product_id>")
+    def demo_update_product(product_id):
+        from flask import request
+        d = request.get_json(silent=True) or {}
+        for it in demo_list:
+            if it["product_id"] == product_id:
+                if "price" in d and type(d["price"]) is int and d["price"] >= 0:
+                    it["price"] = d["price"]
+                if "available" in d and isinstance(d["available"], bool):
+                    it["available"] = d["available"]
+                return jsonify(it), 200
+        return jsonify({"error": "Product not found"}), 404
+
+    @app.post("/api/products")
+    def demo_create_product():
+        from flask import request
+        d = request.get_json(silent=True) or {}
+        name = str(d.get("name") or "").strip()
+        cat = str(d.get("category") or "").strip()
+        price = d.get("price")
+        if not name or not cat or type(price) is not int or price <= 0:
+            return jsonify({"error": "Du lieu mon khong hop le"}), 400
+        new_id = max((it["product_id"] for it in demo_list), default=0) + 1
+        item = {"product_id": new_id, "name": name, "category": cat, "price": price, "available": bool(d.get("available", True))}
+        demo_list.append(item)
+        return jsonify(item), 201
+
+    @app.post("/api/orders/<int:order_id>/cancel")
+    def demo_cancel_order(order_id):
+        try:
+            o = orders.update_status(order_id, "DA_HUY")
+            return jsonify({"order_id": order_id, "status": "DA_HUY", "order": o}), 200
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
 
 
 @app.get("/")
