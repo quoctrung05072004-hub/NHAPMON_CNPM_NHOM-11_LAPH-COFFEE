@@ -239,4 +239,56 @@ def make_extra_blueprint(connect_factory):
         except Exception as exc:
             return jsonify({"error": str(exc)}), 503
 
+    @bp.post("/products")
+    def create_product():
+        if not request.is_json:
+            return jsonify({"error": "JSON required"}), 415
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Invalid JSON object"}), 400
+        name = str(payload.get("name") or "").strip()
+        category = str(payload.get("category") or "").strip()
+        price = payload.get("price")
+        available = payload.get("available", True)
+        if not name or len(name) > 100:
+            return jsonify({"error": "Ten mon khong hop le"}), 400
+        if not category:
+            return jsonify({"error": "Danh muc khong hop le"}), 400
+        if type(price) is not int or price <= 0:
+            return jsonify({"error": "Gia phai la so nguyen > 0"}), 400
+        if not isinstance(available, bool):
+            return jsonify({"error": "available must be boolean"}), 400
+        try:
+            conn = connect_factory()
+            try:
+                cur = conn.cursor()
+                row = cur.execute(
+                    "SELECT category_id FROM dbo.categories WHERE category_name = ?",
+                    category,
+                ).fetchone()
+                if row:
+                    cat_id = int(row[0])
+                else:
+                    cat_id = int(cur.execute(
+                        "INSERT dbo.categories (category_name) OUTPUT INSERTED.category_id VALUES (?)",
+                        category,
+                    ).fetchone()[0])
+                new_id = int(cur.execute(
+                    "INSERT dbo.products (category_id, product_name, list_price, is_available) "
+                    "OUTPUT INSERTED.product_id VALUES (?, ?, ?, ?)",
+                    cat_id, name, price, 1 if available else 0,
+                ).fetchone()[0])
+                conn.commit()
+                return jsonify({
+                    "product_id": new_id,
+                    "name": name,
+                    "category": category,
+                    "price": price,
+                    "available": available,
+                }), 201
+            finally:
+                conn.close()
+        except Exception as exc:
+            return jsonify({"error": f"Database error: {exc}"}), 503
+
     return bp
