@@ -62,9 +62,10 @@ def home():
 <html lang="vi">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LAPH CAFE — Hệ thống quản lý gọi món</title>
   <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:48px 16px;text-align:center}
+    *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#f7f3ee;color:#2c1e16;margin:0;padding:24px 16px;text-align:center}
     .card{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:36px 28px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
     h1{margin:0 0 8px;font-size:28px;letter-spacing:.5px}
     .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#e9f5ee;color:#1b6b3a;margin-bottom:24px}
